@@ -1,0 +1,85 @@
+<?xml version="1.0" encoding="utf-8"?>
+<LinearLayout xmlns:android="http://schemas.android.com/apk/res/android"
+    android:layout_width="match_parent"
+    android:layout_height="match_parent"
+    android:orientation="vertical"
+    android:gravity="center_horizontal"
+    android:padding="24dp"
+    android:background="@color/bg_dark">
+
+    <TextView
+        android:layout_width="wrap_content"
+        android:layout_height="wrap_content"
+        android:text="@string/app_name"
+        android:textSize="28sp"
+        android:textStyle="bold"
+        android:textColor="@color/text_primary"
+        android:layout_marginTop="16dp"
+        android:layout_marginBottom="32dp" />
+
+    <TextView
+        android:id="@+id/tvIpAddress"
+        android:layout_width="match_parent"
+        android:layout_height="wrap_content"
+        android:text="IP: detecting…"
+        android:textSize="16sp"
+        android:textColor="@color/text_secondary"
+        android:padding="12dp"
+        android:background="@color/card_bg"
+        android:layout_marginBottom="8dp" />
+
+    <TextView
+        android:id="@+id/tvHttpPort"
+        android:layout_width="match_parent"
+        android:layout_height="wrap_content"
+        android:text="HTTP Port: 8080"
+        android:textSize="16sp"
+        android:textColor="@color/text_secondary"
+        android:padding="12dp"
+        android:background="@color/card_bg"
+        android:layout_marginBottom="8dp" />
+
+    <TextView
+        android:id="@+id/tvSocks5Port"
+        android:layout_width="match_parent"
+        android:layout_height="wrap_content"
+        android:text="SOCKS5 Port: 1080"
+        android:textSize="16sp"
+        android:textColor="@color/text_secondary"
+        android:padding="12dp"
+        android:background="@color/card_bg"
+        android:layout_marginBottom="24dp" />
+
+    <TextView
+        android:id="@+id/tvStats"
+        android:layout_width="match_parent"
+        android:layout_height="wrap_content"
+        android:text="▲ 0KB  ▼ 0KB  Connections: 0"
+        android:textSize="14sp"
+        android:textColor="@color/accent"
+        android:padding="12dp"
+        android:background="@color/card_bg"
+        android:layout_marginBottom="32dp"
+        android:fontFamily="monospace" />
+
+    <Button
+        android:id="@+id/btnToggle"
+        android:layout_width="match_parent"
+        android:layout_height="56dp"
+        android:text="Start Proxy"
+        android:textSize="18sp"
+        android:textColor="@color/white"
+        android:background="@color/green"
+        android:layout_marginBottom="16dp" />
+
+    <Button
+        android:id="@+id/btnQr"
+        android:layout_width="match_parent"
+        android:layout_height="56dp"
+        android:text="Show QR Code"
+        android:textSize="18sp"
+        android:textColor="@color/white"
+        android:background="@color/accent"
+        android:enabled="false" />
+
+</LinearLayout>
