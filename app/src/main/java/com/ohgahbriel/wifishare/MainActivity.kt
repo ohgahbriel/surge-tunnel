@@ -1,12 +1,18 @@
 package com.ohgahbriel.wifishare
 
+import android.content.ClipData
+import android.content.ClipboardManager
+import android.content.Context
 import android.content.Intent
 import android.net.wifi.WifiManager
 import android.os.Bundle
 import android.os.Handler
 import android.os.Looper
+import android.view.View
+import android.widget.Toast
 import androidx.appcompat.app.AppCompatActivity
 import com.ohgahbriel.wifishare.databinding.ActivityMainBinding
+import java.net.Inet4Address
 import java.net.NetworkInterface
 
 class MainActivity : AppCompatActivity() {
@@ -27,27 +33,32 @@ class MainActivity : AppCompatActivity() {
 
         binding.tvHttpPort.text = "HTTP Port: ${ProxyService.HTTP_PORT}"
         binding.tvSocks5Port.text = "SOCKS5 Port: ${ProxyService.SOCKS5_PORT}"
-        binding.tvIpAddress.text = "IP: ${getLocalIpAddress()}"
 
         binding.btnToggle.setOnClickListener {
             if (ProxyService.isRunning) stopProxy() else startProxy()
         }
 
         binding.btnQr.setOnClickListener {
-            val ip = getLocalIpAddress()
-            val intent = Intent(this, QrActivity::class.java).apply {
-                putExtra(QrActivity.EXTRA_IP, ip)
+            startActivity(Intent(this, QrActivity::class.java).apply {
+                putExtra(QrActivity.EXTRA_IP, getLocalIpAddress())
                 putExtra(QrActivity.EXTRA_HTTP_PORT, ProxyService.HTTP_PORT)
                 putExtra(QrActivity.EXTRA_SOCKS5_PORT, ProxyService.SOCKS5_PORT)
-            }
-            startActivity(intent)
+            })
+        }
+
+        binding.btnCopyDesktop.setOnClickListener {
+            copyToClipboard("Desktop connect command", binding.tvCmdDesktop.text.toString())
+        }
+
+        binding.btnCopyTermux.setOnClickListener {
+            copyToClipboard("Termux connect command", binding.tvCmdTermux.text.toString())
         }
     }
 
     override fun onResume() {
         super.onResume()
         handler.post(statsRunnable)
-        updateToggleButton()
+        syncUi()
     }
 
     override fun onPause() {
@@ -56,46 +67,66 @@ class MainActivity : AppCompatActivity() {
     }
 
     private fun startProxy() {
-        val intent = Intent(this, ProxyService::class.java).apply {
+        startForegroundService(Intent(this, ProxyService::class.java).apply {
             action = ProxyService.ACTION_START
-        }
-        startForegroundService(intent)
-        updateToggleButton()
+        })
+        syncUi()
     }
 
     private fun stopProxy() {
-        val intent = Intent(this, ProxyService::class.java).apply {
+        startService(Intent(this, ProxyService::class.java).apply {
             action = ProxyService.ACTION_STOP
-        }
-        startService(intent)
-        updateToggleButton()
+        })
+        syncUi()
     }
 
-    private fun updateToggleButton() {
+    private fun syncUi() {
+        val ip = getLocalIpAddress()
+        binding.tvIpAddress.text = "IP: $ip"
+
         if (ProxyService.isRunning) {
             binding.btnToggle.text = "Stop Proxy"
             binding.btnToggle.setBackgroundColor(getColor(R.color.red))
+            binding.btnQr.isEnabled = true
+            binding.layoutCommands.visibility = View.VISIBLE
+            updateCommands(ip)
         } else {
             binding.btnToggle.text = "Start Proxy"
             binding.btnToggle.setBackgroundColor(getColor(R.color.green))
+            binding.btnQr.isEnabled = false
+            binding.layoutCommands.visibility = View.GONE
         }
-        binding.btnQr.isEnabled = ProxyService.isRunning
     }
 
     private fun updateStats() {
-        val inKb = ProxyService.bytesIn.get() / 1024
+        val inKb  = ProxyService.bytesIn.get() / 1024
         val outKb = ProxyService.bytesOut.get() / 1024
-        val conns = ProxyService.activeConnections.get()
-        binding.tvStats.text = "▲ ${outKb}KB  ▼ ${inKb}KB  Connections: $conns"
-        binding.tvIpAddress.text = "IP: ${getLocalIpAddress()}"
-        updateToggleButton()
+        binding.tvStats.text = "▲ ${outKb}KB  ▼ ${inKb}KB  Conns: ${ProxyService.activeConnections.get()}"
+        syncUi()
+    }
+
+    private fun updateCommands(ip: String) {
+        val scriptUrl = "https://raw.githubusercontent.com/ohgahbriel/wifishare/claude/git-push-config-o883o/connect.sh"
+        binding.tvCmdDesktop.text = "source <(curl -fsSL $scriptUrl) $ip"
+        binding.tvCmdTermux.text =
+            "export http_proxy=http://$ip:${ProxyService.HTTP_PORT} " +
+            "https_proxy=http://$ip:${ProxyService.HTTP_PORT} " +
+            "HTTP_PROXY=http://$ip:${ProxyService.HTTP_PORT} " +
+            "HTTPS_PROXY=http://$ip:${ProxyService.HTTP_PORT} " +
+            "ALL_PROXY=socks5://$ip:${ProxyService.SOCKS5_PORT}"
+    }
+
+    private fun copyToClipboard(label: String, text: String) {
+        val cm = getSystemService(Context.CLIPBOARD_SERVICE) as ClipboardManager
+        cm.setPrimaryClip(ClipData.newPlainText(label, text))
+        Toast.makeText(this, "Copied!", Toast.LENGTH_SHORT).show()
     }
 
     private fun getLocalIpAddress(): String {
         try {
-            val wifiManager = applicationContext.getSystemService(WIFI_SERVICE) as WifiManager
             @Suppress("DEPRECATION")
-            val ip = wifiManager.connectionInfo.ipAddress
+            val ip = (applicationContext.getSystemService(WIFI_SERVICE) as WifiManager)
+                .connectionInfo.ipAddress
             if (ip != 0) {
                 return "${ip and 0xFF}.${(ip shr 8) and 0xFF}.${(ip shr 16) and 0xFF}.${(ip shr 24) and 0xFF}"
             }
@@ -105,7 +136,7 @@ class MainActivity : AppCompatActivity() {
             NetworkInterface.getNetworkInterfaces()?.toList()?.forEach { iface ->
                 if (iface.isLoopback || !iface.isUp) return@forEach
                 iface.inetAddresses.toList().forEach { addr ->
-                    if (!addr.isLoopbackAddress && addr is java.net.Inet4Address) {
+                    if (!addr.isLoopbackAddress && addr is Inet4Address) {
                         return addr.hostAddress ?: "?"
                     }
                 }
