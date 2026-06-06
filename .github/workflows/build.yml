@@ -21,7 +21,8 @@ jobs:
 
       - name: Install SDK platform 34 and build-tools
         run: |
-          echo "y" | $ANDROID_HOME/cmdline-tools/latest/bin/sdkmanager \
+          echo "ANDROID_HOME=$ANDROID_SDK_ROOT" >> $GITHUB_ENV
+          echo "y" | $ANDROID_SDK_ROOT/cmdline-tools/latest/bin/sdkmanager \
             "platforms;android-34" \
             "build-tools;34.0.0" \
             "platform-tools" 2>&1 | grep -v "^[[:space:]]*$" | tail -20
@@ -33,8 +34,6 @@ jobs:
 
       - name: Build debug APK
         run: gradle assembleDebug
-        env:
-          ANDROID_HOME: ${{ env.ANDROID_HOME }}
 
       - name: Upload APK
         uses: actions/upload-artifact@v4
