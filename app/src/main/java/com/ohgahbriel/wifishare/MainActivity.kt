@@ -53,6 +53,10 @@ class MainActivity : AppCompatActivity() {
         binding.btnCopyTermux.setOnClickListener {
             copyToClipboard("Termux connect command", binding.tvCmdTermux.text.toString())
         }
+
+        binding.btnCopyWindows.setOnClickListener {
+            copyToClipboard("Windows connect command", binding.tvCmdWindows.text.toString())
+        }
     }
 
     override fun onResume() {
@@ -106,14 +110,21 @@ class MainActivity : AppCompatActivity() {
     }
 
     private fun updateCommands(ip: String) {
-        val scriptUrl = "https://raw.githubusercontent.com/ohgahbriel/wifishare/claude/git-push-config-o883o/connect.sh"
-        binding.tvCmdDesktop.text = "source <(curl -fsSL $scriptUrl) $ip"
+        val branch = "claude/git-push-config-o883o"
+        val raw = "https://raw.githubusercontent.com/ohgahbriel/wifishare/$branch"
+        binding.tvCmdDesktop.text = ". <(curl -fsSL $raw/connect.sh) $ip"
         binding.tvCmdTermux.text =
             "export http_proxy=http://$ip:${ProxyService.HTTP_PORT} " +
             "https_proxy=http://$ip:${ProxyService.HTTP_PORT} " +
             "HTTP_PROXY=http://$ip:${ProxyService.HTTP_PORT} " +
             "HTTPS_PROXY=http://$ip:${ProxyService.HTTP_PORT} " +
             "ALL_PROXY=socks5://$ip:${ProxyService.SOCKS5_PORT}"
+        binding.tvCmdWindows.text =
+            "\$p=\"$ip\"; \$r='HKCU:\\Software\\Microsoft\\Windows\\CurrentVersion\\Internet Settings'; " +
+            "Set-ItemProperty \$r ProxyEnable 1; Set-ItemProperty \$r ProxyServer \"\${p}:${ProxyService.HTTP_PORT}\"; " +
+            "\$env:HTTP_PROXY=\"http://\${p}:${ProxyService.HTTP_PORT}\"; " +
+            "\$env:HTTPS_PROXY=\"http://\${p}:${ProxyService.HTTP_PORT}\"; " +
+            "\$env:ALL_PROXY=\"socks5://\${p}:${ProxyService.SOCKS5_PORT}\""
     }
 
     private fun copyToClipboard(label: String, text: String) {

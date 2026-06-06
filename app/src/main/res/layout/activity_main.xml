@@ -149,6 +149,39 @@
                 android:textColor="@color/white"
                 android:background="@color/accent"
                 android:paddingStart="16dp"
+                android:paddingEnd="16dp"
+                android:layout_marginBottom="16dp" />
+
+            <!-- Windows -->
+            <TextView
+                android:layout_width="wrap_content"
+                android:layout_height="wrap_content"
+                android:text="Windows (PowerShell)"
+                android:textSize="12sp"
+                android:textColor="@color/text_secondary"
+                android:layout_marginBottom="4dp" />
+
+            <TextView
+                android:id="@+id/tvCmdWindows"
+                android:layout_width="match_parent"
+                android:layout_height="wrap_content"
+                android:text=""
+                android:textSize="11sp"
+                android:textColor="@color/text_primary"
+                android:fontFamily="monospace"
+                android:background="@color/bg_dark"
+                android:padding="8dp"
+                android:layout_marginBottom="4dp" />
+
+            <Button
+                android:id="@+id/btnCopyWindows"
+                android:layout_width="wrap_content"
+                android:layout_height="36dp"
+                android:text="Copy"
+                android:textSize="12sp"
+                android:textColor="@color/white"
+                android:background="@color/accent"
+                android:paddingStart="16dp"
                 android:paddingEnd="16dp" />
 
         </LinearLayout>
