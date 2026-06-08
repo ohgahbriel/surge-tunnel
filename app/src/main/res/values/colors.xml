@@ -18,4 +18,5 @@
     <color name="notification_ongoing">#58A6FF</color>
     <color name="surge_gradient_start">#58A6FF</color>
     <color name="surge_gradient_end">#1F6FEB</color>
+    <color name="black">#FF000000</color>
 </resources>
