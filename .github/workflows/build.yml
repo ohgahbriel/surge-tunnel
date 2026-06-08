@@ -73,6 +73,8 @@ jobs:
       - name: Publish to Google Play (internal track)
         if: github.ref == 'refs/heads/main' && env.PLAY_STORE_SERVICE_ACCOUNT_JSON != ''
         uses: r0adkll/upload-google-play@v1
+        env:
+          PLAY_STORE_SERVICE_ACCOUNT_JSON: ${{ secrets.PLAY_STORE_SERVICE_ACCOUNT_JSON }}
         with:
           serviceAccountJsonPlainText: ${{ secrets.PLAY_STORE_SERVICE_ACCOUNT_JSON }}
           packageName: com.surgetunnel.app
