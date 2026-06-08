@@ -158,7 +158,7 @@ class MainActivity : AppCompatActivity() {
     }
 
     private fun updateCommands(ip: String) {
-        val branch = "claude/git-push-config-o883o"
+        val branch = "main"
         val raw = "https://raw.githubusercontent.com/ohgahbriel/wifishare/$branch"
         binding.tvCmdDesktop.text = ". <(curl -fsSL $raw/connect.sh) $ip"
         binding.tvCmdTermux.text =
