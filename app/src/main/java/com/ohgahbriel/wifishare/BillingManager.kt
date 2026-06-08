@@ -120,7 +120,7 @@ class BillingManager(private val context: Context) {
         val params = com.android.billingclient.api.AcknowledgePurchaseParams.newBuilder()
             .setPurchaseToken(purchase.purchaseToken)
             .build()
-        billingClient?.acknowledgePurchase(params) { _, _ -> }
+        billingClient?.acknowledgePurchase(params) { _ -> }
     }
 
     private fun evaluateLocalState() {
