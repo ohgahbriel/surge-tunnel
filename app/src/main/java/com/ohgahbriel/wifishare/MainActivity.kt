@@ -134,26 +134,30 @@ class MainActivity : AppCompatActivity() {
     }
 
     private fun getLocalIpAddress(): String {
-        try {
+        // Get the WiFi client IP so we can skip it in hotspot mode
+        val wifiIp = try {
             @Suppress("DEPRECATION")
             val ip = (applicationContext.getSystemService(WIFI_SERVICE) as WifiManager)
                 .connectionInfo.ipAddress
-            if (ip != 0) {
-                return "${ip and 0xFF}.${(ip shr 8) and 0xFF}.${(ip shr 16) and 0xFF}.${(ip shr 24) and 0xFF}"
-            }
-        } catch (_: Exception) {}
+            if (ip != 0) "${ip and 0xFF}.${(ip shr 8) and 0xFF}.${(ip shr 16) and 0xFF}.${(ip shr 24) and 0xFF}" else ""
+        } catch (_: Exception) { "" }
 
+        // Find a non-loopback, up interface with an IPv4 that differs from the WiFi client IP.
+        // When hotspot is on, this returns the hotspot gateway IP (e.g. 192.168.43.1)
+        // instead of the WiFi client address that WifiManager returns.
         try {
             NetworkInterface.getNetworkInterfaces()?.toList()?.forEach { iface ->
                 if (iface.isLoopback || !iface.isUp) return@forEach
                 iface.inetAddresses.toList().forEach { addr ->
                     if (!addr.isLoopbackAddress && addr is Inet4Address) {
-                        return addr.hostAddress ?: "?"
+                        val ip = addr.hostAddress ?: return@forEach
+                        if (ip != wifiIp) return ip
                     }
                 }
             }
         } catch (_: Exception) {}
 
+        if (wifiIp.isNotEmpty()) return wifiIp
         return "Unavailable"
     }
 }

@@ -52,6 +52,13 @@ class HttpProxyHandler(private val port: Int) {
                 line = reader.readLine()
             }
 
+            // Spoof desktop User-Agents to look like mobile Android Chrome
+            // so carriers doing DPI on HTTP traffic don't detect tethering
+            val userAgent = headers["user-agent"]
+            if (userAgent != null && isDesktopUserAgent(userAgent)) {
+                headers["user-agent"] = "Mozilla/5.0 (Linux; Android 14; Pixel 8) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/125.0.6422.165 Mobile Safari/537.36"
+            }
+
             val parts = requestLine.split(" ")
             if (parts.size < 2) return
             val method = parts[0].uppercase()
@@ -168,6 +175,14 @@ class HttpProxyHandler(private val port: Int) {
         t2.start()
         t1.join()
         t2.join()
+    }
+
+    private fun isDesktopUserAgent(ua: String): Boolean {
+        val lower = ua.lowercase()
+        val desktopPatterns = listOf("windows nt", "macintosh", "mac os x", "linux x86_64", "linux i686", "cros", "x11; linux")
+        val mobilePatterns = listOf("android", "iphone", "ipad", "mobile", "ipod", "blackberry", "opera mini", "iemobile")
+        if (mobilePatterns.any { lower.contains(it) }) return false
+        return desktopPatterns.any { lower.contains(it) }
     }
 
     fun stop() {
