@@ -8,16 +8,19 @@ import android.net.wifi.WifiManager
 import android.os.Bundle
 import android.os.Handler
 import android.os.Looper
-import android.view.View
 import android.widget.Toast
 import androidx.appcompat.app.AppCompatActivity
+import androidx.lifecycle.lifecycleScope
 import com.ohgahbriel.wifishare.databinding.ActivityMainBinding
+import kotlinx.coroutines.flow.collectLatest
+import kotlinx.coroutines.launch
 import java.net.Inet4Address
 import java.net.NetworkInterface
 
 class MainActivity : AppCompatActivity() {
 
     private lateinit var binding: ActivityMainBinding
+    private lateinit var billingManager: BillingManager
     private val handler = Handler(Looper.getMainLooper())
     private val statsRunnable = object : Runnable {
         override fun run() {
@@ -31,31 +34,66 @@ class MainActivity : AppCompatActivity() {
         binding = ActivityMainBinding.inflate(layoutInflater)
         setContentView(binding.root)
 
-        binding.tvHttpPort.text = "HTTP Port: ${ProxyService.HTTP_PORT}"
-        binding.tvSocks5Port.text = "SOCKS5 Port: ${ProxyService.SOCKS5_PORT}"
+        billingManager = BillingManager(this)
+
+        binding.btnSettings.setOnClickListener {
+            startActivity(Intent(this, SettingsActivity::class.java))
+        }
 
         binding.btnToggle.setOnClickListener {
             if (ProxyService.isRunning) stopProxy() else startProxy()
         }
 
         binding.btnQr.setOnClickListener {
+            val ip = getLocalIpAddress()
+            if (ip == "Unavailable") {
+                Toast.makeText(this, "No IP address available", Toast.LENGTH_SHORT).show()
+                return@setOnClickListener
+            }
             startActivity(Intent(this, QrActivity::class.java).apply {
-                putExtra(QrActivity.EXTRA_IP, getLocalIpAddress())
+                putExtra(QrActivity.EXTRA_IP, ip)
                 putExtra(QrActivity.EXTRA_HTTP_PORT, ProxyService.HTTP_PORT)
                 putExtra(QrActivity.EXTRA_SOCKS5_PORT, ProxyService.SOCKS5_PORT)
             })
         }
 
         binding.btnCopyDesktop.setOnClickListener {
-            copyToClipboard("Desktop connect command", binding.tvCmdDesktop.text.toString())
+            copyToClipboard("Desktop", binding.tvCmdDesktop.text.toString())
         }
-
         binding.btnCopyTermux.setOnClickListener {
-            copyToClipboard("Termux connect command", binding.tvCmdTermux.text.toString())
+            copyToClipboard("Termux", binding.tvCmdTermux.text.toString())
+        }
+        binding.btnCopyWindows.setOnClickListener {
+            copyToClipboard("Windows", binding.tvCmdWindows.text.toString())
         }
 
-        binding.btnCopyWindows.setOnClickListener {
-            copyToClipboard("Windows connect command", binding.tvCmdWindows.text.toString())
+        binding.tvHttpPort.text = "${ProxyService.HTTP_PORT}"
+        binding.tvSocks5Port.text = "${ProxyService.SOCKS5_PORT}"
+    }
+
+    override fun onStart() {
+        super.onStart()
+        if (billingManager.isFirstLaunch()) {
+            startActivity(Intent(this, OnboardingActivity::class.java))
+            finish()
+            return
+        }
+
+        billingManager.initialize()
+
+        lifecycleScope.launch {
+            billingManager.subscriptionState.collectLatest { state ->
+                when (state) {
+                    is BillingManager.SubscriptionState.Expired -> {
+                        startActivity(Intent(this@MainActivity, PaywallActivity::class.java).apply {
+                            putExtra("trial_days", 0)
+                            flags = Intent.FLAG_ACTIVITY_NEW_TASK or Intent.FLAG_ACTIVITY_CLEAR_TASK
+                        })
+                        finish()
+                    }
+                    else -> {} // trial or subscribed: continue
+                }
+            }
         }
     }
 
@@ -68,6 +106,11 @@ class MainActivity : AppCompatActivity() {
     override fun onPause() {
         super.onPause()
         handler.removeCallbacks(statsRunnable)
+    }
+
+    override fun onDestroy() {
+        billingManager.destroy()
+        super.onDestroy()
     }
 
     private fun startProxy() {
@@ -86,26 +129,31 @@ class MainActivity : AppCompatActivity() {
 
     private fun syncUi() {
         val ip = getLocalIpAddress()
-        binding.tvIpAddress.text = "IP: $ip"
 
         if (ProxyService.isRunning) {
-            binding.btnToggle.text = "Stop Proxy"
+            binding.btnToggle.text = getString(R.string.stop)
             binding.btnToggle.setBackgroundColor(getColor(R.color.red))
-            binding.btnQr.isEnabled = true
-            binding.layoutCommands.visibility = View.VISIBLE
+            binding.tvStatusLabel.text = getString(R.string.status_running)
+            binding.tvStatusLabel.setTextColor(getColor(R.color.green))
+            binding.layoutCommands.visibility = android.view.View.VISIBLE
             updateCommands(ip)
         } else {
-            binding.btnToggle.text = "Start Proxy"
-            binding.btnToggle.setBackgroundColor(getColor(R.color.green))
-            binding.btnQr.isEnabled = false
-            binding.layoutCommands.visibility = View.GONE
+            binding.btnToggle.text = getString(R.string.start)
+            binding.btnToggle.setBackgroundColor(getColor(R.color.accent))
+            binding.tvStatusLabel.text = getString(R.string.status_stopped)
+            binding.tvStatusLabel.setTextColor(getColor(R.color.text_secondary))
+            binding.layoutCommands.visibility = android.view.View.GONE
         }
+
+        binding.tvIpAddress.text = if (ip == "Unavailable") "---" else ip
     }
 
     private fun updateStats() {
         val inKb  = ProxyService.bytesIn.get() / 1024
         val outKb = ProxyService.bytesOut.get() / 1024
-        binding.tvStats.text = "▲ ${outKb}KB  ▼ ${inKb}KB  Conns: ${ProxyService.activeConnections.get()}"
+        binding.tvStatsDown.text = "${inKb} KB"
+        binding.tvStatsUp.text = "${outKb} KB"
+        binding.tvStatsConns.text = "${ProxyService.activeConnections.get()}"
         syncUi()
     }
 
@@ -130,11 +178,10 @@ class MainActivity : AppCompatActivity() {
     private fun copyToClipboard(label: String, text: String) {
         val cm = getSystemService(Context.CLIPBOARD_SERVICE) as ClipboardManager
         cm.setPrimaryClip(ClipData.newPlainText(label, text))
-        Toast.makeText(this, "Copied!", Toast.LENGTH_SHORT).show()
+        Toast.makeText(this, R.string.copied, Toast.LENGTH_SHORT).show()
     }
 
     private fun getLocalIpAddress(): String {
-        // Get the WiFi client IP so we can skip it in hotspot mode
         val wifiIp = try {
             @Suppress("DEPRECATION")
             val ip = (applicationContext.getSystemService(WIFI_SERVICE) as WifiManager)
@@ -142,9 +189,6 @@ class MainActivity : AppCompatActivity() {
             if (ip != 0) "${ip and 0xFF}.${(ip shr 8) and 0xFF}.${(ip shr 16) and 0xFF}.${(ip shr 24) and 0xFF}" else ""
         } catch (_: Exception) { "" }
 
-        // Find a non-loopback, up interface with an IPv4 that differs from the WiFi client IP.
-        // When hotspot is on, this returns the hotspot gateway IP (e.g. 192.168.43.1)
-        // instead of the WiFi client address that WifiManager returns.
         try {
             NetworkInterface.getNetworkInterfaces()?.toList()?.forEach { iface ->
                 if (iface.isLoopback || !iface.isUp) return@forEach

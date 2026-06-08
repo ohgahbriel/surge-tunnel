@@ -4,10 +4,26 @@
     android:height="108dp"
     android:viewportWidth="108"
     android:viewportHeight="108">
+    <!-- Background circle -->
     <path
-        android:fillColor="#2196F3"
-        android:pathData="M0,0h108v108h-108z" />
+        android:fillColor="#0D1117"
+        android:pathData="M54,0C24.2,0 0,24.2 0,54C0,83.8 24.2,108 54,108C83.8,108 108,83.8 108,54C108,24.2 83.8,0 54,0Z" />
+    <!-- Outer ring -->
+    <path
+        android:fillColor="#1F6FEB"
+        android:pathData="M54,12C30.8,12 12,30.8 12,54C12,77.2 30.8,96 54,96C77.2,96 96,77.2 96,54C96,30.8 77.2,12 54,12Z" />
+    <!-- Inner circle -->
+    <path
+        android:fillColor="#58A6FF"
+        android:pathData="M54,24C37.4,24 24,37.4 24,54C24,70.6 37.4,84 54,84C70.6,84 84,70.6 84,54C84,37.4 70.6,24 54,24Z" />
+    <!-- Lightning bolt S-shape (surge) -->
     <path
         android:fillColor="#FFFFFF"
-        android:pathData="M54,20 C35.2,20 20,35.2 20,54 C20,72.8 35.2,88 54,88 C72.8,88 88,72.8 88,54 C88,35.2 72.8,20 54,20Z M54,30 C67.2,30 78,40.8 78,54 C78,67.2 67.2,78 54,78 C40.8,78 30,67.2 30,54 C30,40.8 40.8,30 54,30Z M54,40 C46.3,40 40,46.3 40,54 C40,61.7 46.3,68 54,68 C61.7,68 68,61.7 68,54 C68,46.3 61.7,40 54,40Z M54,50 C51.8,50 50,51.8 50,54 C50,56.2 51.8,58 54,58 C56.2,58 58,56.2 58,54 C58,51.8 56.2,50 54,50Z" />
+        android:strokeColor="#FFFFFF"
+        android:strokeWidth="2"
+        android:pathData="M54,30L68,52L58,52L66,74L42,50L52,50L42,32Z" />
+    <!-- Dot center -->
+    <path
+        android:fillColor="#0D1117"
+        android:pathData="M54,52m-3,0a3,3 0,1 1,6 0a3,3 0,1 1,-6 0" />
 </vector>

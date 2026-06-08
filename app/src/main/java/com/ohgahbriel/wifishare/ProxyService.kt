@@ -19,7 +19,7 @@ class ProxyService : Service() {
         const val SOCKS5_PORT = 1080
         const val ACTION_START = "com.ohgahbriel.wifishare.START"
         const val ACTION_STOP = "com.ohgahbriel.wifishare.STOP"
-        private const val NOTIF_CHANNEL = "wifishare_proxy"
+        private const val NOTIF_CHANNEL = "surge_tunnel_proxy"
         private const val NOTIF_ID = 1
 
         val bytesIn = AtomicLong(0)
@@ -67,9 +67,9 @@ class ProxyService : Service() {
         if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.O) {
             val channel = NotificationChannel(
                 NOTIF_CHANNEL,
-                "WiFi Share Proxy",
+                "Surge Tunnel Proxy",
                 NotificationManager.IMPORTANCE_LOW
-            ).apply { description = "Proxy service running" }
+            ).apply { description = "Proxy service running — tap to open Surge Tunnel" }
             getSystemService(NotificationManager::class.java).createNotificationChannel(channel)
         }
     }
@@ -86,8 +86,8 @@ class ProxyService : Service() {
             PendingIntent.FLAG_IMMUTABLE or PendingIntent.FLAG_UPDATE_CURRENT
         )
         return NotificationCompat.Builder(this, NOTIF_CHANNEL)
-            .setContentTitle("WiFi Share Active")
-            .setContentText("HTTP :$HTTP_PORT  SOCKS5 :$SOCKS5_PORT")
+            .setContentTitle("Surge Tunnel Active")
+            .setContentText("HTTP :$HTTP_PORT \u2022 SOCKS5 :$SOCKS5_PORT")
             .setSmallIcon(android.R.drawable.ic_menu_share)
             .setContentIntent(openIntent)
             .addAction(android.R.drawable.ic_delete, "Stop", stopIntent)
