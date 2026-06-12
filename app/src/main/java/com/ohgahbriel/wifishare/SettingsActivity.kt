@@ -15,7 +15,7 @@ class SettingsActivity : AppCompatActivity() {
         binding = ActivitySettingsBinding.inflate(layoutInflater)
         setContentView(binding.root)
 
-        binding.tvVersion.text = "1.1.0"
+        binding.tvVersion.text = "1.1.1"
 
         binding.btnRate.setOnClickListener {
             try {
@@ -28,7 +28,7 @@ class SettingsActivity : AppCompatActivity() {
         binding.btnShare.setOnClickListener {
             val share = Intent(Intent.ACTION_SEND).apply {
                 type = "text/plain"
-                putExtra(Intent.EXTRA_TEXT, "Check out Surge Tunnel — bypass carrier hotspot detection and use your phone's data on your computer: https://surgetunnel.app")
+                putExtra(Intent.EXTRA_TEXT, "Check out Surge Tunnel — share your phone's internet with your own computer over your mobile data plan: https://play.google.com/store/apps/details?id=com.surgetunnel.app")
             }
             startActivity(Intent.createChooser(share, "Share Surge Tunnel"))
         }
