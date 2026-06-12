@@ -1,0 +1,28 @@
+Surge Tunnel turns your Android phone into a personal proxy so you can use your own mobile data plan on the devices you already own — your laptop, desktop, tablet, or another phone.
+
+Start the proxy with one tap, scan the QR code (or copy a one-line command), and your computer is online through your phone. No cables, no extra accounts, no complicated setup.
+
+WHY SURGE TUNNEL
+• One-tap connect — start the proxy and you're ready in seconds
+• QR code & copy-paste setup for Windows, macOS, Linux, and Android
+• HTTP and SOCKS5 proxy support for broad app compatibility
+• Real-time dashboard: data transferred, active connections, connected devices
+• Foreground service keeps the connection stable while you work
+• No logs — connection contents, browsing history, and DNS queries are never stored or transmitted
+
+HOW IT WORKS
+Surge Tunnel runs a lightweight proxy server on your phone. Your other device points its network settings at the proxy, and traffic flows over your phone's existing data connection. Everything is processed on-device.
+
+PRIVACY FIRST
+We collect the minimum needed to run the service — your subscription status and (optionally) anonymous crash reports. We do not collect your browsing history, the content of your traffic, your location, or device identifiers. Read the full policy at the link below.
+
+SUBSCRIPTION
+• 14-day free trial
+• Monthly and yearly plans (yearly saves you more)
+• Manage or cancel anytime in Google Play > Subscriptions
+
+Use Surge Tunnel only in accordance with applicable law and your mobile carrier's terms of service.
+
+Privacy Policy: https://ohgahbriel.github.io/wifishare/privacy.html
+Terms of Service: https://ohgahbriel.github.io/wifishare/terms.html
+Support: ohgahbriel@gmail.com
