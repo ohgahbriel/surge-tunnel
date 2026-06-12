@@ -50,11 +50,11 @@ class PaywallActivity : AppCompatActivity() {
         }
 
         binding.tvTerms.setOnClickListener {
-            startActivity(Intent(Intent.ACTION_VIEW, Uri.parse("https://surgetunnel.app/terms")))
+            startActivity(Intent(Intent.ACTION_VIEW, Uri.parse("https://ohgahbriel.github.io/wifishare/terms.html")))
         }
 
         binding.tvPrivacy.setOnClickListener {
-            startActivity(Intent(Intent.ACTION_VIEW, Uri.parse("https://surgetunnel.app/privacy")))
+            startActivity(Intent(Intent.ACTION_VIEW, Uri.parse("https://ohgahbriel.github.io/wifishare/privacy.html")))
         }
 
         selectPlan(true)
