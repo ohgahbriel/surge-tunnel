@@ -159,7 +159,7 @@ class MainActivity : AppCompatActivity() {
 
     private fun updateCommands(ip: String) {
         val branch = "main"
-        val raw = "https://raw.githubusercontent.com/ohgahbriel/wifishare/$branch"
+        val raw = "https://raw.githubusercontent.com/ohgahbriel/surge-tunnel/$branch"
         binding.tvCmdDesktop.text = ". <(curl -fsSL $raw/connect.sh) $ip"
         binding.tvCmdTermux.text =
             "export http_proxy=http://$ip:${ProxyService.HTTP_PORT} " +

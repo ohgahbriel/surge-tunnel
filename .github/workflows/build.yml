@@ -21,12 +21,12 @@ jobs:
           java-version: '17'
           distribution: 'temurin'
 
-      - name: Install SDK platform 34 and build-tools
+      - name: Install SDK platform 35 and build-tools
         run: |
           echo "ANDROID_HOME=$ANDROID_SDK_ROOT" >> $GITHUB_ENV
           echo "y" | $ANDROID_SDK_ROOT/cmdline-tools/latest/bin/sdkmanager \
-            "platforms;android-34" \
-            "build-tools;34.0.0" \
+            "platforms;android-35" \
+            "build-tools;35.0.0" \
             "platform-tools" 2>&1 | grep -v "^[[:space:]]*$" | tail -20
 
       - name: Setup Gradle 8.1.1

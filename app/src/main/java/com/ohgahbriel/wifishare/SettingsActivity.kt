@@ -15,7 +15,7 @@ class SettingsActivity : AppCompatActivity() {
         binding = ActivitySettingsBinding.inflate(layoutInflater)
         setContentView(binding.root)
 
-        binding.tvVersion.text = "1.1.1"
+        binding.tvVersion.text = "1.1.2"
 
         binding.btnRate.setOnClickListener {
             try {
