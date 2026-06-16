@@ -139,6 +139,16 @@
             android:textStyle="bold"
             android:textColor="@color/white"
             android:backgroundTint="@color/accent"
+            android:layout_marginBottom="12dp" />
+
+        <Button
+            android:id="@+id/btnConnectTunnel"
+            android:layout_width="match_parent"
+            android:layout_height="48dp"
+            android:text="@string/connect_to_tunnel"
+            android:textSize="14sp"
+            android:textColor="@color/text_primary"
+            android:background="@drawable/bg_card"
             android:layout_marginBottom="20dp" />
 
         <LinearLayout

@@ -4,13 +4,19 @@ import android.content.ClipData
 import android.content.ClipboardManager
 import android.content.Context
 import android.content.Intent
+import android.net.VpnService
 import android.net.wifi.WifiManager
 import android.os.Bundle
 import android.os.Handler
 import android.os.Looper
 import android.widget.Toast
+import androidx.activity.result.ActivityResultLauncher
+import androidx.activity.result.contract.ActivityResultContracts
 import androidx.appcompat.app.AppCompatActivity
+import androidx.core.content.ContextCompat
 import androidx.lifecycle.lifecycleScope
+import com.journeyapps.barcodescanner.ScanContract
+import com.journeyapps.barcodescanner.ScanOptions
 import com.ohgahbriel.wifishare.databinding.ActivityMainBinding
 import kotlinx.coroutines.flow.collectLatest
 import kotlinx.coroutines.launch
@@ -28,6 +34,18 @@ class MainActivity : AppCompatActivity() {
             handler.postDelayed(this, 1000)
         }
     }
+
+    // Android VPN consent dialog → on approval, scan the host's QR.
+    private val vpnConsentLauncher: ActivityResultLauncher<Intent> =
+        registerForActivityResult(ActivityResultContracts.StartActivityForResult()) { result ->
+            if (result.resultCode == RESULT_OK) startTunnelScan()
+        }
+
+    // QR scan of the host phone's code → connect the VPN.
+    private val scanLauncher: ActivityResultLauncher<ScanOptions> =
+        registerForActivityResult(ScanContract()) { result ->
+            result.contents?.let { connectTunnelFromQr(it) }
+        }
 
     override fun onCreate(savedInstanceState: Bundle?) {
         super.onCreate(savedInstanceState)
@@ -73,6 +91,73 @@ class MainActivity : AppCompatActivity() {
 
         binding.tvHttpPort.text = "${ProxyService.HTTP_PORT}"
         binding.tvSocks5Port.text = "${ProxyService.SOCKS5_PORT}"
+
+        binding.btnConnectTunnel.setOnClickListener { onConnectTunnelClicked() }
+    }
+
+    /** Client mode: connect THIS phone's traffic through a host running the proxy. */
+    private fun onConnectTunnelClicked() {
+        if (TunnelClientVpnService.running) {
+            ContextCompat.startForegroundService(
+                this,
+                Intent(this, TunnelClientVpnService::class.java)
+                    .apply { action = TunnelClientVpnService.ACTION_DISCONNECT }
+            )
+            handler.postDelayed({ syncUi() }, 300)
+            return
+        }
+        if (!TProxyService.available) {
+            Toast.makeText(this, R.string.vpn_engine_missing, Toast.LENGTH_LONG).show()
+            return
+        }
+        val prepare = VpnService.prepare(this)
+        if (prepare != null) vpnConsentLauncher.launch(prepare) else startTunnelScan()
+    }
+
+    private fun startTunnelScan() {
+        scanLauncher.launch(ScanOptions().apply {
+            setPrompt(getString(R.string.scan_host_qr))
+            setBeepEnabled(false)
+            setOrientationLocked(false)
+            setDesiredBarcodeFormats(ScanOptions.QR_CODE)
+        })
+    }
+
+    /** Parse "PROXY:HTTP:ip:8080;SOCKS5:ip:1080;USER:u;PASS:p" and start the tunnel. */
+    private fun connectTunnelFromQr(content: String) {
+        var host: String? = null
+        var port = ProxyService.SOCKS5_PORT
+        var user: String? = null
+        var pass: String? = null
+        for (segment in content.split(";")) {
+            when {
+                segment.startsWith("SOCKS5:") -> {
+                    val hp = segment.removePrefix("SOCKS5:")
+                    val idx = hp.lastIndexOf(':')
+                    if (idx > 0) {
+                        host = hp.substring(0, idx)
+                        port = hp.substring(idx + 1).toIntOrNull() ?: port
+                    }
+                }
+                segment.startsWith("USER:") -> user = segment.removePrefix("USER:")
+                segment.startsWith("PASS:") -> pass = segment.removePrefix("PASS:")
+            }
+        }
+        if (host.isNullOrEmpty()) {
+            Toast.makeText(this, "Not a Surge Tunnel QR code", Toast.LENGTH_SHORT).show()
+            return
+        }
+        ContextCompat.startForegroundService(
+            this,
+            Intent(this, TunnelClientVpnService::class.java).apply {
+                action = TunnelClientVpnService.ACTION_CONNECT
+                putExtra(TunnelClientVpnService.EXTRA_HOST, host)
+                putExtra(TunnelClientVpnService.EXTRA_PORT, port)
+                if (!user.isNullOrEmpty()) putExtra(TunnelClientVpnService.EXTRA_USER, user)
+                if (!pass.isNullOrEmpty()) putExtra(TunnelClientVpnService.EXTRA_PASS, pass)
+            }
+        )
+        handler.postDelayed({ syncUi() }, 300)
     }
 
     override fun onStart() {
@@ -153,6 +238,10 @@ class MainActivity : AppCompatActivity() {
         }
 
         binding.tvIpAddress.text = if (ip == "Unavailable") "---" else ip
+
+        binding.btnConnectTunnel.text = getString(
+            if (TunnelClientVpnService.running) R.string.disconnect_tunnel else R.string.connect_to_tunnel
+        )
     }
 
     private fun updateStats() {

@@ -9,3 +9,6 @@ app/build/
 *.iml
 .DS_Store
 _dist/
+.cxx/
+app/.cxx/
+obj/
