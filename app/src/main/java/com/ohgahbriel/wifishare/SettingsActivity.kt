@@ -15,7 +15,7 @@ class SettingsActivity : AppCompatActivity() {
         binding = ActivitySettingsBinding.inflate(layoutInflater)
         setContentView(binding.root)
 
-        binding.tvVersion.text = "1.2.0"
+        binding.tvVersion.text = "1.3.0"
 
         setupToggles()
 

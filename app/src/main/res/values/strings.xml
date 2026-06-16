@@ -18,6 +18,10 @@
     <string name="ip_address">IP Address</string>
     <string name="http_port">HTTP Port</string>
     <string name="socks5_port">SOCKS5 Port</string>
+    <string name="connect_to_tunnel">Connect to a Tunnel (VPN)</string>
+    <string name="disconnect_tunnel">Disconnect VPN</string>
+    <string name="scan_host_qr">Scan the host phone\'s QR code</string>
+    <string name="vpn_engine_missing">VPN engine not available in this build — use the Wi-Fi proxy method instead</string>
 
     <!-- Paywall -->
     <string name="trial_expired">Your free trial has ended</string>
