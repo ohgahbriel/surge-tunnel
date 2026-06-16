@@ -15,7 +15,9 @@ class SettingsActivity : AppCompatActivity() {
         binding = ActivitySettingsBinding.inflate(layoutInflater)
         setContentView(binding.root)
 
-        binding.tvVersion.text = "1.1.2"
+        binding.tvVersion.text = "1.2.0"
+
+        setupToggles()
 
         binding.btnRate.setOnClickListener {
             try {
@@ -40,5 +42,36 @@ class SettingsActivity : AppCompatActivity() {
                 Toast.makeText(this, "Open Play Store to manage subscriptions", Toast.LENGTH_SHORT).show()
             }
         }
+    }
+
+    private fun setupToggles() {
+        binding.switchShareMobile.isChecked = ProxyConfig.shareMobile(this)
+        binding.switchRequireAuth.isChecked = ProxyConfig.requireAuth(this)
+        binding.switchAutoStart.isChecked = ProxyConfig.autoStart(this)
+        refreshAuthSummary(ProxyConfig.requireAuth(this))
+
+        binding.switchShareMobile.setOnCheckedChangeListener { _, checked ->
+            ProxyConfig.setShareMobile(this, checked)
+            if (ProxyService.isRunning) {
+                Toast.makeText(this, "Restart the proxy to apply", Toast.LENGTH_SHORT).show()
+            }
+        }
+        binding.switchRequireAuth.setOnCheckedChangeListener { _, checked ->
+            ProxyConfig.setRequireAuth(this, checked)
+            refreshAuthSummary(checked)
+            if (ProxyService.isRunning) {
+                Toast.makeText(this, "Restart the proxy to apply", Toast.LENGTH_SHORT).show()
+            }
+        }
+        binding.switchAutoStart.setOnCheckedChangeListener { _, checked ->
+            ProxyConfig.setAutoStart(this, checked)
+        }
+    }
+
+    private fun refreshAuthSummary(enabled: Boolean) {
+        binding.tvAuthSummary.text = if (enabled)
+            "Access code: ${ProxyConfig.username(this)} / ${ProxyConfig.password(this)}"
+        else
+            "Password-protect your proxy"
     }
 }

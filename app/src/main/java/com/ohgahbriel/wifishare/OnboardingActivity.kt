@@ -17,16 +17,16 @@ class OnboardingActivity : AppCompatActivity() {
 
     private val pages = listOf(
         PageData(
-            "Bypass Carrier Detection",
-            "Use your phone's data on your computer without your carrier knowing. Surge Tunnel hides tethering from deep packet inspection."
+            "Your Data Plan, Everywhere",
+            "Surge Tunnel turns your phone into a personal proxy so your laptop, tablet, or another phone can get online through your own mobile data plan."
         ),
         PageData(
             "One-Tap Connect",
-            "Start the proxy, scan the QR code, and you're online. Works on Windows, Mac, Linux, and even other Android devices."
+            "Start the proxy, scan the QR code or copy a one-line command, and you're online. Works on Windows, Mac, Linux, and other phones."
         ),
         PageData(
             "Secure & Private",
-            "No logs, no tracking. Your data stays yours."
+            "Protect your proxy with an access code. No logs, no tracking — your data stays yours."
         )
     )
 

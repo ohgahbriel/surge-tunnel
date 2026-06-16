@@ -1,4 +1,4 @@
-# WiFi Share — Proxy Disconnect (Windows)
+# Surge Tunnel — Proxy Disconnect (Windows)
 # Usage: . .\disconnect.ps1
 
 $env:http_proxy  = ""
@@ -24,4 +24,4 @@ public class WinINet {
 [WinINet]::InternetSetOption(0, 37, 0, 0) | Out-Null
 [WinINet]::InternetSetOption(0, 39, 0, 0) | Out-Null
 
-Write-Host "[wifishare] Disconnected."
+Write-Host "[surge-tunnel] Disconnected."

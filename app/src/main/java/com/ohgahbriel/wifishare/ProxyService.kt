@@ -26,10 +26,19 @@ class ProxyService : Service() {
         val bytesOut = AtomicLong(0)
         val activeConnections = AtomicInteger(0)
         var isRunning = false
+
+        /** True when upstream traffic is currently flowing over the mobile data plan. */
+        @Volatile
+        var mobileDataActive = false
+
+        /** Whether the user asked to share mobile data (vs. default/Wi-Fi route). */
+        @Volatile
+        var sharingMobilePreferred = true
     }
 
     private var httpHandler: HttpProxyHandler? = null
     private var socks5Handler: Socks5ProxyHandler? = null
+    private var networkBinder: NetworkBinder? = null
 
     override fun onStartCommand(intent: Intent?, flags: Int, startId: Int): Int {
         when (intent?.action) {
@@ -50,8 +59,24 @@ class ProxyService : Service() {
         bytesOut.set(0)
         activeConnections.set(0)
 
-        httpHandler = HttpProxyHandler(HTTP_PORT).also { it.start() }
-        socks5Handler = Socks5ProxyHandler(SOCKS5_PORT).also { it.start() }
+        sharingMobilePreferred = ProxyConfig.shareMobile(this)
+        mobileDataActive = false
+
+        val binder = NetworkBinder(this) { active ->
+            mobileDataActive = active
+            runCatching {
+                getSystemService(NotificationManager::class.java)
+                    .notify(NOTIF_ID, buildNotification())
+            }
+        }.apply {
+            preferMobileData = sharingMobilePreferred
+            start()
+        }
+        networkBinder = binder
+
+        val auth = ProxyConfig.auth(this)
+        httpHandler = HttpProxyHandler(HTTP_PORT, binder, auth).also { it.start() }
+        socks5Handler = Socks5ProxyHandler(SOCKS5_PORT, binder, auth).also { it.start() }
         isRunning = true
     }
 
@@ -59,8 +84,11 @@ class ProxyService : Service() {
         isRunning = false
         httpHandler?.stop()
         socks5Handler?.stop()
+        networkBinder?.stop()
         httpHandler = null
         socks5Handler = null
+        networkBinder = null
+        mobileDataActive = false
     }
 
     private fun createNotificationChannel() {
@@ -85,9 +113,14 @@ class ProxyService : Service() {
             Intent(this, MainActivity::class.java),
             PendingIntent.FLAG_IMMUTABLE or PendingIntent.FLAG_UPDATE_CURRENT
         )
+        val route = when {
+            !sharingMobilePreferred -> "via default network"
+            mobileDataActive -> "via Mobile data"
+            else -> "Mobile data unavailable"
+        }
         return NotificationCompat.Builder(this, NOTIF_CHANNEL)
             .setContentTitle("Surge Tunnel Active")
-            .setContentText("HTTP :$HTTP_PORT \u2022 SOCKS5 :$SOCKS5_PORT")
+            .setContentText("$route • HTTP :$HTTP_PORT • SOCKS5 :$SOCKS5_PORT")
             .setSmallIcon(android.R.drawable.ic_menu_share)
             .setContentIntent(openIntent)
             .addAction(android.R.drawable.ic_delete, "Stop", stopIntent)

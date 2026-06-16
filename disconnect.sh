@@ -1,5 +1,5 @@
 #!/usr/bin/env bash
-# WiFi Share — Proxy Disconnect
+# Surge Tunnel — Proxy Disconnect
 # Usage: source disconnect.sh
 
 unset http_proxy https_proxy HTTP_PROXY HTTPS_PROXY ALL_PROXY all_proxy no_proxy NO_PROXY
@@ -9,7 +9,7 @@ case "$(uname -s)" in
   Linux)
     if command -v gsettings &>/dev/null; then
       gsettings set org.gnome.system.proxy mode 'none'
-      echo "[wifishare] GNOME system proxy cleared"
+      echo "[surge-tunnel] GNOME system proxy cleared"
     fi
     ;;
 
@@ -19,9 +19,9 @@ case "$(uname -s)" in
     networksetup -setwebproxystate           "$IFACE" off
     networksetup -setsecurewebproxystate     "$IFACE" off
     networksetup -setsocksfirewallproxystate "$IFACE" off
-    echo "[wifishare] macOS system proxy cleared ($IFACE)"
+    echo "[surge-tunnel] macOS system proxy cleared ($IFACE)"
     ;;
 
 esac
 
-echo "[wifishare] Disconnected."
+echo "[surge-tunnel] Disconnected."
