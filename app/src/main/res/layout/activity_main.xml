@@ -57,6 +57,16 @@
                 android:textColor="@color/text_secondary"
                 android:layout_marginBottom="16dp" />
 
+            <TextView
+                android:id="@+id/tvSignalWarning"
+                android:layout_width="match_parent"
+                android:layout_height="wrap_content"
+                android:text="@string/signal_weak_warning"
+                android:textSize="12sp"
+                android:textColor="@color/warn"
+                android:layout_marginBottom="16dp"
+                android:visibility="gone" />
+
             <LinearLayout
                 android:layout_width="match_parent"
                 android:layout_height="wrap_content"
@@ -127,6 +137,28 @@
                         android:textColor="@color/accent"
                         android:layout_marginTop="2dp" />
                 </LinearLayout>
+
+                <LinearLayout
+                    android:layout_width="wrap_content"
+                    android:layout_height="wrap_content"
+                    android:orientation="vertical"
+                    android:layout_marginStart="16dp">
+                    <TextView
+                        android:layout_width="wrap_content"
+                        android:layout_height="wrap_content"
+                        android:text="@string/signal_label"
+                        android:textSize="11sp"
+                        android:textColor="@color/text_secondary" />
+                    <TextView
+                        android:id="@+id/tvSignalBars"
+                        android:layout_width="wrap_content"
+                        android:layout_height="wrap_content"
+                        android:text="—"
+                        android:textSize="16sp"
+                        android:textStyle="bold"
+                        android:textColor="@color/text_primary"
+                        android:layout_marginTop="2dp" />
+                </LinearLayout>
             </LinearLayout>
         </LinearLayout>
 
@@ -149,6 +181,25 @@
             android:textSize="14sp"
             android:textColor="@color/text_primary"
             android:background="@drawable/bg_card"
+            android:layout_marginBottom="12dp" />
+
+        <Button
+            android:id="@+id/btnUsbTether"
+            android:layout_width="match_parent"
+            android:layout_height="48dp"
+            android:text="@string/usb_tether_setup"
+            android:textSize="14sp"
+            android:textColor="@color/text_primary"
+            android:background="@drawable/bg_card"
+            android:layout_marginBottom="8dp" />
+
+        <TextView
+            android:id="@+id/tvUsbHint"
+            android:layout_width="match_parent"
+            android:layout_height="wrap_content"
+            android:text="@string/usb_hint_disconnected"
+            android:textSize="12sp"
+            android:textColor="@color/text_secondary"
             android:layout_marginBottom="20dp" />
 
         <LinearLayout

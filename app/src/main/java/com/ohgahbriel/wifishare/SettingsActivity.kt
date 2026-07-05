@@ -15,7 +15,7 @@ class SettingsActivity : AppCompatActivity() {
         binding = ActivitySettingsBinding.inflate(layoutInflater)
         setContentView(binding.root)
 
-        binding.tvVersion.text = "1.3.0"
+        binding.tvVersion.text = "1.4.0"
 
         setupToggles()
 
@@ -33,14 +33,6 @@ class SettingsActivity : AppCompatActivity() {
                 putExtra(Intent.EXTRA_TEXT, "Check out Surge Tunnel — share your phone's internet with your own computer over your mobile data plan: https://play.google.com/store/apps/details?id=com.surgetunnel.app")
             }
             startActivity(Intent.createChooser(share, "Share Surge Tunnel"))
-        }
-
-        binding.btnManageSubscription.setOnClickListener {
-            try {
-                startActivity(Intent(Intent.ACTION_VIEW, android.net.Uri.parse("https://play.google.com/store/account/subscriptions")))
-            } catch (_: Exception) {
-                Toast.makeText(this, "Open Play Store to manage subscriptions", Toast.LENGTH_SHORT).show()
-            }
         }
     }
 

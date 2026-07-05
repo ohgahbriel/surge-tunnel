@@ -8,9 +8,8 @@ import java.security.SecureRandom
 data class ProxyAuth(val enabled: Boolean, val username: String, val password: String)
 
 /**
- * Central place for the user-tweakable proxy settings, persisted in SharedPreferences
- * (the same store BillingManager uses). Keeps Settings, MainActivity and ProxyService
- * reading the exact same values.
+ * Central place for the user-tweakable proxy settings, persisted in SharedPreferences.
+ * Keeps Settings, MainActivity and ProxyService reading the exact same values.
  */
 object ProxyConfig {
 
@@ -21,6 +20,7 @@ object ProxyConfig {
     const val KEY_AUTO_START = "auto_start"
     private const val KEY_USER = "proxy_user"
     private const val KEY_PASS = "proxy_pass"
+    private const val KEY_ONBOARDED = "onboarded"
 
     private const val DEFAULT_USER = "surge"
 
@@ -33,6 +33,13 @@ object ProxyConfig {
     fun requireAuth(c: Context): Boolean = prefs(c).getBoolean(KEY_REQUIRE_AUTH, false)
 
     fun autoStart(c: Context): Boolean = prefs(c).getBoolean(KEY_AUTO_START, false)
+
+    /** True until the user has finished onboarding once. The app is free forever — this
+     *  only decides whether to show the intro pages, never gates access. */
+    fun isFirstLaunch(c: Context): Boolean = !prefs(c).getBoolean(KEY_ONBOARDED, false)
+
+    fun markOnboarded(c: Context) =
+        prefs(c).edit().putBoolean(KEY_ONBOARDED, true).apply()
 
     fun setShareMobile(c: Context, value: Boolean) =
         prefs(c).edit().putBoolean(KEY_SHARE_MOBILE, value).apply()

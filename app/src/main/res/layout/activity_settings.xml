@@ -19,15 +19,7 @@
             android:textColor="@color/text_primary"
             android:layout_marginBottom="24dp" />
 
-        <!-- Subscription section -->
-        <TextView
-            android:layout_width="wrap_content"
-            android:layout_height="wrap_content"
-            android:text="SUBSCRIPTION"
-            android:textSize="12sp"
-            android:textColor="@color/text_secondary"
-            android:layout_marginBottom="8dp" />
-
+        <!-- Free forever banner -->
         <LinearLayout
             android:layout_width="match_parent"
             android:layout_height="wrap_content"
@@ -37,23 +29,20 @@
             android:layout_marginBottom="24dp">
 
             <TextView
-                android:id="@+id/tvSubscriptionStatus"
                 android:layout_width="wrap_content"
                 android:layout_height="wrap_content"
-                android:text="Active"
+                android:text="Free forever ✓"
                 android:textSize="16sp"
                 android:textStyle="bold"
                 android:textColor="@color/green"
-                android:layout_marginBottom="8dp" />
+                android:layout_marginBottom="4dp" />
 
             <TextView
-                android:id="@+id/btnManageSubscription"
                 android:layout_width="wrap_content"
                 android:layout_height="wrap_content"
-                android:text="Manage Subscription"
-                android:textSize="14sp"
-                android:textColor="@color/accent"
-                android:paddingTop="4dp" />
+                android:text="No subscription, no trial, no limits. Every feature is yours."
+                android:textSize="12sp"
+                android:textColor="@color/text_secondary" />
         </LinearLayout>
 
         <!-- General section -->

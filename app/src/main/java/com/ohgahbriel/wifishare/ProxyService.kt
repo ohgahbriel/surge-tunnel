@@ -8,6 +8,7 @@ import android.app.Service
 import android.content.Intent
 import android.os.Build
 import android.os.IBinder
+import android.os.PowerManager
 import androidx.core.app.NotificationCompat
 import java.util.concurrent.atomic.AtomicInteger
 import java.util.concurrent.atomic.AtomicLong
@@ -39,6 +40,8 @@ class ProxyService : Service() {
     private var httpHandler: HttpProxyHandler? = null
     private var socks5Handler: Socks5ProxyHandler? = null
     private var networkBinder: NetworkBinder? = null
+    private var signalMonitor: SignalMonitor? = null
+    private var wakeLock: PowerManager.WakeLock? = null
 
     override fun onStartCommand(intent: Intent?, flags: Int, startId: Int): Int {
         when (intent?.action) {
@@ -62,17 +65,20 @@ class ProxyService : Service() {
         sharingMobilePreferred = ProxyConfig.shareMobile(this)
         mobileDataActive = false
 
+        // Keep the CPU/radio awake so long, idle shares don't stall while the screen is off.
+        acquireWakeLock()
+
         val binder = NetworkBinder(this) { active ->
             mobileDataActive = active
-            runCatching {
-                getSystemService(NotificationManager::class.java)
-                    .notify(NOTIF_ID, buildNotification())
-            }
+            refreshNotification()
         }.apply {
             preferMobileData = sharingMobilePreferred
             start()
         }
         networkBinder = binder
+
+        // Live cellular signal → keeps the notification's bars/weak warning current.
+        signalMonitor = SignalMonitor(this) { refreshNotification() }.also { it.start() }
 
         val auth = ProxyConfig.auth(this)
         httpHandler = HttpProxyHandler(HTTP_PORT, binder, auth).also { it.start() }
@@ -85,10 +91,35 @@ class ProxyService : Service() {
         httpHandler?.stop()
         socks5Handler?.stop()
         networkBinder?.stop()
+        signalMonitor?.stop()
         httpHandler = null
         socks5Handler = null
         networkBinder = null
+        signalMonitor = null
         mobileDataActive = false
+        releaseWakeLock()
+    }
+
+    private fun acquireWakeLock() {
+        if (wakeLock?.isHeld == true) return
+        wakeLock = getSystemService(PowerManager::class.java)
+            ?.newWakeLock(PowerManager.PARTIAL_WAKE_LOCK, "SurgeTunnel:proxy")
+            ?.apply {
+                setReferenceCounted(false)
+                runCatching { acquire() }
+            }
+    }
+
+    private fun releaseWakeLock() {
+        wakeLock?.let { if (it.isHeld) runCatching { it.release() } }
+        wakeLock = null
+    }
+
+    private fun refreshNotification() {
+        runCatching {
+            getSystemService(NotificationManager::class.java)
+                .notify(NOTIF_ID, buildNotification())
+        }
     }
 
     private fun createNotificationChannel() {
@@ -118,14 +149,28 @@ class ProxyService : Service() {
             mobileDataActive -> "via Mobile data"
             else -> "Mobile data unavailable"
         }
-        return NotificationCompat.Builder(this, NOTIF_CHANNEL)
+        val signal = signalMonitor
+        val signalText = if (signal?.hasReading == true) " ${signal.barsGlyph()}" else ""
+        val line = "$route$signalText • HTTP :$HTTP_PORT • SOCKS5 :$SOCKS5_PORT"
+
+        val builder = NotificationCompat.Builder(this, NOTIF_CHANNEL)
             .setContentTitle("Surge Tunnel Active")
-            .setContentText("$route • HTTP :$HTTP_PORT • SOCKS5 :$SOCKS5_PORT")
+            .setContentText(line)
             .setSmallIcon(android.R.drawable.ic_menu_share)
             .setContentIntent(openIntent)
             .addAction(android.R.drawable.ic_delete, "Stop", stopIntent)
             .setOngoing(true)
-            .build()
+
+        // Weak reception while sharing mobile data: surface it so the user can reposition.
+        if (sharingMobilePreferred && mobileDataActive && signal?.isWeak == true) {
+            builder.setContentText("⚠ Weak mobile signal • $line")
+                .setStyle(
+                    NotificationCompat.BigTextStyle().bigText(
+                        "⚠ Weak mobile signal — move to a window or higher spot for better reception.\n$line"
+                    )
+                )
+        }
+        return builder.build()
     }
 
     override fun onDestroy() {
