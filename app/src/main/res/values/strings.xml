@@ -23,22 +23,14 @@
     <string name="scan_host_qr">Scan the host phone\'s QR code</string>
     <string name="vpn_engine_missing">VPN engine not available in this build — use the Wi-Fi proxy method instead</string>
 
-    <!-- Paywall -->
-    <string name="trial_expired">Your free trial has ended</string>
-    <string name="trial_active">%d days left in your free trial</string>
-    <string name="upgrade_title">Upgrade to Surge Tunnel Pro</string>
-    <string name="subscribe_monthly">Subscribe Monthly</string>
-    <string name="subscribe_yearly">Subscribe Yearly</string>
-    <string name="yearly_discount">Save %d%%</string>
-    <string name="restore_purchases">Restore Purchases</string>
-    <string name="free_trial">Free Trial</string>
-    <string name="free_trial_desc">Try Surge Tunnel free for 14 days</string>
-    <string name="feature_share">Share your mobile data to any device</string>
-    <string name="feature_speed">Full-speed HTTP &amp; SOCKS5 proxy</string>
-    <string name="feature_privacy">No logs, private &amp; secure</string>
-    <string name="feature_support">Priority support</string>
-    <string name="terms_of_service">Terms of Service</string>
-    <string name="privacy_policy">Privacy Policy</string>
+    <!-- Cellular signal -->
+    <string name="signal_label">Signal</string>
+    <string name="signal_weak_warning">Weak mobile signal — move to a window or higher spot for better reception</string>
+
+    <!-- USB tethering -->
+    <string name="usb_tether_setup">USB Tether Setup</string>
+    <string name="usb_hint_disconnected">Plug into a computer, then turn on USB tethering in Settings. Your computer can then use this phone\'s mobile data through the proxy.</string>
+    <string name="usb_hint_connected">USB connected ✓ On your computer, set the proxy to %1$s (HTTP) or %2$s (SOCKS5).</string>
 
     <!-- Onboarding -->
     <string name="onboarding_title_1">Your Data Plan, Everywhere</string>
@@ -61,8 +53,6 @@
     <string name="auto_start_summary">Start sharing automatically when you open the app</string>
     <string name="about">About</string>
     <string name="version">Version</string>
-    <string name="subscription">Subscription</string>
-    <string name="manage_subscription">Manage Subscription</string>
     <string name="rate_app">Rate Surge Tunnel</string>
     <string name="share_app">Share with Friends</string>
 </resources>

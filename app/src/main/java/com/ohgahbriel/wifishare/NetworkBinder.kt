@@ -39,6 +39,14 @@ class NetworkBinder(
     /** True while we hold a usable mobile-data network. */
     val mobileDataActive: Boolean get() = cellularNetwork != null
 
+    /** True once the mobile network is confirmed to actually reach the internet. */
+    @Volatile var validated: Boolean = false
+        private set
+
+    /** Carrier's estimated downstream bandwidth in kbps (0 = unknown). For display only. */
+    @Volatile var downstreamKbps: Int = 0
+        private set
+
     fun start() {
         if (callback != null) return
         val request = NetworkRequest.Builder()
@@ -51,9 +59,18 @@ class NetworkBinder(
                 onMobileDataChanged(true)
             }
 
+            override fun onCapabilitiesChanged(network: Network, caps: NetworkCapabilities) {
+                if (network == cellularNetwork) {
+                    validated = caps.hasCapability(NetworkCapabilities.NET_CAPABILITY_VALIDATED)
+                    downstreamKbps = caps.linkDownstreamBandwidthKbps
+                }
+            }
+
             override fun onLost(network: Network) {
                 if (cellularNetwork == network) {
                     cellularNetwork = null
+                    validated = false
+                    downstreamKbps = 0
                     onMobileDataChanged(false)
                 }
             }
@@ -67,24 +84,40 @@ class NetworkBinder(
         callback?.let { cb -> runCatching { cm.unregisterNetworkCallback(cb) } }
         callback = null
         cellularNetwork = null
+        validated = false
+        downstreamKbps = 0
     }
 
     /**
      * Open an upstream connection to [host]:[port]. Routes over mobile data when it's
      * available and preferred (resolving DNS on the cellular network too); otherwise
      * falls back to the default network so the proxy still works on Wi-Fi-only devices.
+     *
+     * If the cellular handle was just refreshed by a tower hand-off, the first attempt can
+     * fail on a stale [Network]; we retry once with the freshest handle before giving up.
      */
     fun openUpstream(host: String, port: Int, timeoutMs: Int = 30_000): Socket {
         val net = if (preferMobileData) cellularNetwork else null
-        return if (net != null) {
-            // DNS resolved via the cellular network, then a socket bound to that network.
-            val address = net.getByName(host)
-            net.socketFactory.createSocket(address, port).apply { soTimeout = timeoutMs }
-        } else {
-            Socket().apply {
+        if (net == null) {
+            return Socket().apply {
                 connect(InetSocketAddress(host, port), timeoutMs)
                 soTimeout = timeoutMs
             }
         }
+        return try {
+            connectVia(net, host, port, timeoutMs)
+        } catch (e: Exception) {
+            val fresh = if (preferMobileData) cellularNetwork else null
+            if (fresh != null && fresh != net) connectVia(fresh, host, port, timeoutMs) else throw e
+        }
+    }
+
+    /** Resolve DNS on [net] and open a network-bound socket with a real connect timeout. */
+    private fun connectVia(net: Network, host: String, port: Int, timeoutMs: Int): Socket {
+        val address = net.getByName(host)
+        val socket = net.socketFactory.createSocket()
+        socket.connect(InetSocketAddress(address, port), timeoutMs)
+        socket.soTimeout = timeoutMs
+        return socket
     }
 }

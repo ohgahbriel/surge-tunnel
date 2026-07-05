@@ -9,24 +9,22 @@ import android.net.wifi.WifiManager
 import android.os.Bundle
 import android.os.Handler
 import android.os.Looper
+import android.provider.Settings
 import android.widget.Toast
 import androidx.activity.result.ActivityResultLauncher
 import androidx.activity.result.contract.ActivityResultContracts
 import androidx.appcompat.app.AppCompatActivity
 import androidx.core.content.ContextCompat
-import androidx.lifecycle.lifecycleScope
 import com.journeyapps.barcodescanner.ScanContract
 import com.journeyapps.barcodescanner.ScanOptions
 import com.ohgahbriel.wifishare.databinding.ActivityMainBinding
-import kotlinx.coroutines.flow.collectLatest
-import kotlinx.coroutines.launch
 import java.net.Inet4Address
 import java.net.NetworkInterface
 
 class MainActivity : AppCompatActivity() {
 
     private lateinit var binding: ActivityMainBinding
-    private lateinit var billingManager: BillingManager
+    private var signalMonitor: SignalMonitor? = null
     private val handler = Handler(Looper.getMainLooper())
     private val statsRunnable = object : Runnable {
         override fun run() {
@@ -51,8 +49,6 @@ class MainActivity : AppCompatActivity() {
         super.onCreate(savedInstanceState)
         binding = ActivityMainBinding.inflate(layoutInflater)
         setContentView(binding.root)
-
-        billingManager = BillingManager(this)
 
         binding.btnSettings.setOnClickListener {
             startActivity(Intent(this, SettingsActivity::class.java))
@@ -93,6 +89,7 @@ class MainActivity : AppCompatActivity() {
         binding.tvSocks5Port.text = "${ProxyService.SOCKS5_PORT}"
 
         binding.btnConnectTunnel.setOnClickListener { onConnectTunnelClicked() }
+        binding.btnUsbTether.setOnClickListener { openTetherSettings() }
     }
 
     /** Client mode: connect THIS phone's traffic through a host running the proxy. */
@@ -162,35 +159,22 @@ class MainActivity : AppCompatActivity() {
 
     override fun onStart() {
         super.onStart()
-        if (billingManager.isFirstLaunch()) {
+        // Free forever: the only first-launch step is the intro. No subscription gate.
+        if (ProxyConfig.isFirstLaunch(this)) {
             startActivity(Intent(this, OnboardingActivity::class.java))
             finish()
             return
-        }
-
-        billingManager.initialize()
-
-        lifecycleScope.launch {
-            billingManager.subscriptionState.collectLatest { state ->
-                when (state) {
-                    is BillingManager.SubscriptionState.Expired -> {
-                        startActivity(Intent(this@MainActivity, PaywallActivity::class.java).apply {
-                            putExtra("trial_days", 0)
-                            flags = Intent.FLAG_ACTIVITY_NEW_TASK or Intent.FLAG_ACTIVITY_CLEAR_TASK
-                        })
-                        finish()
-                    }
-                    else -> {} // trial or subscribed: continue
-                }
-            }
         }
     }
 
     override fun onResume() {
         super.onResume()
+        // Live cellular signal while the screen is up — lets the user find a good spot
+        // before (and while) sharing. Independent of the proxy service's own monitor.
+        signalMonitor = SignalMonitor(this).also { it.start() }
         handler.post(statsRunnable)
         syncUi()
-        if (ProxyConfig.autoStart(this) && !ProxyService.isRunning && !billingManager.isFirstLaunch()) {
+        if (ProxyConfig.autoStart(this) && !ProxyService.isRunning && !ProxyConfig.isFirstLaunch(this)) {
             startProxy()
         }
     }
@@ -198,10 +182,11 @@ class MainActivity : AppCompatActivity() {
     override fun onPause() {
         super.onPause()
         handler.removeCallbacks(statsRunnable)
+        signalMonitor?.stop()
+        signalMonitor = null
     }
 
     override fun onDestroy() {
-        billingManager.destroy()
         super.onDestroy()
     }
 
@@ -250,7 +235,82 @@ class MainActivity : AppCompatActivity() {
         binding.tvStatsDown.text = "${inKb} KB"
         binding.tvStatsUp.text = "${outKb} KB"
         binding.tvStatsConns.text = "${ProxyService.activeConnections.get()}"
+        updateSignalUi()
+        updateUsbUi()
         syncUi()
+    }
+
+    /** Paint the live cellular signal readout + the weak-signal warning. */
+    private fun updateSignalUi() {
+        val sm = signalMonitor
+        if (sm != null && sm.hasReading) {
+            binding.tvSignalBars.text = sm.barsGlyph()
+            binding.tvSignalBars.setTextColor(getColor(if (sm.isWeak) R.color.warn else R.color.text_primary))
+            binding.tvSignalWarning.visibility =
+                if (sm.isWeak) android.view.View.VISIBLE else android.view.View.GONE
+        } else {
+            binding.tvSignalBars.text = "—"
+            binding.tvSignalBars.setTextColor(getColor(R.color.text_primary))
+            binding.tvSignalWarning.visibility = android.view.View.GONE
+        }
+    }
+
+    /** When a USB-tethered computer is present, show its reachable proxy address. */
+    private fun updateUsbUi() {
+        val usbIp = getUsbTetherIp()
+        if (usbIp != null) {
+            val cred = credPrefix()
+            binding.tvUsbHint.text = getString(
+                R.string.usb_hint_connected,
+                "http://$cred$usbIp:${ProxyService.HTTP_PORT}",
+                "socks5://$cred$usbIp:${ProxyService.SOCKS5_PORT}"
+            )
+            binding.tvUsbHint.setTextColor(getColor(R.color.green))
+        } else {
+            binding.tvUsbHint.text = getString(R.string.usb_hint_disconnected)
+            binding.tvUsbHint.setTextColor(getColor(R.color.text_secondary))
+        }
+    }
+
+    /**
+     * Apps can't toggle USB tethering (it needs privileged system permissions), so we
+     * deep-link the user to the system tethering screen. Once they enable it, the proxy —
+     * which already listens on all interfaces — is reachable at the phone's USB IP.
+     */
+    private fun openTetherSettings() {
+        val tether = Intent().setClassName(
+            "com.android.settings", "com.android.settings.TetherSettings"
+        )
+        if (runCatching { startActivity(tether) }.isFailure &&
+            runCatching { startActivity(Intent(Settings.ACTION_WIRELESS_SETTINGS)) }.isFailure
+        ) {
+            Toast.makeText(
+                this,
+                "Open Settings → Network & internet → Hotspot & tethering → USB tethering",
+                Toast.LENGTH_LONG
+            ).show()
+        }
+    }
+
+    /** IPv4 of the USB/RNDIS tether interface (e.g. 192.168.42.129), or null if none. */
+    private fun getUsbTetherIp(): String? {
+        return try {
+            NetworkInterface.getNetworkInterfaces()?.toList()?.forEach { iface ->
+                val name = iface.name?.lowercase() ?: ""
+                if (iface.isUp && !iface.isLoopback &&
+                    (name.startsWith("rndis") || name.startsWith("usb") || name.startsWith("ncm"))
+                ) {
+                    iface.inetAddresses.toList().forEach { addr ->
+                        if (!addr.isLoopbackAddress && addr is Inet4Address) {
+                            return addr.hostAddress
+                        }
+                    }
+                }
+            }
+            null
+        } catch (_: Exception) {
+            null
+        }
     }
 
     /** "user:pass@" when auth is on, "" otherwise — embedded into proxy URLs. */

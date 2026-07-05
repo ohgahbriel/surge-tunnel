@@ -15,8 +15,8 @@ android {
         applicationId "com.surgetunnel.app"
         minSdk 24
         targetSdk 35
-        versionCode 6
-        versionName "1.3.0"
+        versionCode 7
+        versionName "1.4.0"
 
         ndk {
             abiFilters 'armeabi-v7a', 'arm64-v8a', 'x86_64'
@@ -69,5 +69,4 @@ dependencies {
     implementation 'androidx.lifecycle:lifecycle-runtime-ktx:2.7.0'
     implementation 'androidx.viewpager2:viewpager2:1.0.0'
     implementation 'com.journeyapps:zxing-android-embedded:4.3.0'
-    implementation 'com.android.billingclient:billing:6.2.1'
 }

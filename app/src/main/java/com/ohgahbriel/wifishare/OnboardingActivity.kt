@@ -65,10 +65,8 @@ class OnboardingActivity : AppCompatActivity() {
     }
 
     private fun navigateToMain() {
-        // Record first launch so trial starts now
-        getSharedPreferences("surge_tunnel_prefs", MODE_PRIVATE).edit()
-            .putLong("first_launch_time", System.currentTimeMillis())
-            .apply()
+        // App is free forever — just remember we've shown the intro so it doesn't repeat.
+        ProxyConfig.markOnboarded(this)
         startActivity(Intent(this, MainActivity::class.java))
         finish()
     }

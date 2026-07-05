@@ -10,6 +10,7 @@
     <color name="green">#3FB950</color>
     <color name="red">#F85149</color>
     <color name="yellow">#D29922</color>
+    <color name="warn">#D29922</color>
     <color name="white">#FFFFFF</color>
     <color name="surface">#0D1117</color>
     <color name="on_surface">#E6EDF3</color>
