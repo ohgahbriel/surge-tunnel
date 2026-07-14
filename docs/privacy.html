@@ -1,75 +1,90 @@
 <!DOCTYPE html>
 <html lang="en">
 <head>
-<meta charset="utf-8">
-<meta name="viewport" content="width=device-width, initial-scale=1">
-<title>Privacy Policy — Surge Tunnel</title>
-<style>
-  :root { color-scheme: dark; }
-  body { margin:0; background:#0b0f14; color:#dfe6ee; font:16px/1.6 -apple-system,Segoe UI,Roboto,Helvetica,Arial,sans-serif; }
-  .wrap { max-width:760px; margin:0 auto; padding:48px 22px 80px; }
-  h1 { font-size:30px; margin:0 0 4px; color:#fff; }
-  h2 { font-size:19px; margin:34px 0 10px; color:#7fc8ff; }
-  h3 { font-size:16px; margin:20px 0 6px; color:#bcd6ee; }
-  .updated { color:#8a98a8; font-size:14px; margin-bottom:8px; }
-  a { color:#7fc8ff; }
-  ul { padding-left:20px; }
-  code { background:#161d27; padding:1px 5px; border-radius:4px; font-size:14px; }
-  hr { border:0; border-top:1px solid #1d2733; margin:40px 0; }
-  .nav { font-size:14px; margin-bottom:30px; }
-  footer { color:#67748a; font-size:13px; margin-top:50px; }
-</style>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Privacy Policy — Surge Tunnel</title>
+  <meta name="description" content="Surge Tunnel's privacy policy. The app collects no personal data: no account, no analytics, no ads, no logs." />
+  <meta name="theme-color" content="#06080d" />
+  <link rel="icon" type="image/svg+xml" href="favicon.svg" />
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Chakra+Petch:wght@500;600;700&family=IBM+Plex+Mono:wght@400;500&family=IBM+Plex+Sans:wght@400;500;600&display=swap" rel="stylesheet" />
+  <link rel="stylesheet" href="styles.css" />
 </head>
 <body>
-<div class="wrap">
-  <div class="nav"><a href="./index.html">← Surge Tunnel</a> · <a href="./terms.html">Terms of Service</a></div>
-  <h1>Privacy Policy</h1>
-  <div class="updated">Last updated: June 8, 2026</div>
+  <div class="grain"></div>
 
-  <h2>Information We Collect</h2>
-  <p>Surge Tunnel ("the App") is designed with your privacy as a priority. We collect the minimum data necessary to operate the service.</p>
+  <nav class="nav">
+    <div class="nav-inner">
+      <a class="brand" href="index.html" aria-label="Surge Tunnel home">
+        <img class="mark" src="favicon.svg" alt="" width="34" height="34" />
+        <span class="word">SURGE<b>TUNNEL</b></span>
+      </a>
+      <div class="nav-links">
+        <a class="hide-sm" href="index.html#features">Features</a>
+        <a href="terms.html">Terms</a>
+        <a class="btn btn-primary btn-sm" href="index.html#get">Get the APK</a>
+      </div>
+    </div>
+  </nav>
 
-  <h3>What we DO collect</h3>
-  <ul>
-    <li><strong>Subscription status</strong>: Whether you have an active subscription (stored locally and verified via Google Play Billing).</li>
-    <li><strong>Crash reports</strong>: Anonymous crash data to improve stability (if you opt in via Google Play).</li>
-    <li><strong>Installation identifier</strong>: A randomly generated ID for subscription verification.</li>
-  </ul>
+  <main class="legal">
+    <span class="eyebrow">Legal</span>
+    <h1>Privacy Policy</h1>
+    <p class="updated">Last updated: July 2026</p>
 
-  <h3>What we DO NOT collect</h3>
-  <ul>
-    <li>Browsing history or DNS queries</li>
-    <li>Content of your network traffic</li>
-    <li>IP addresses of websites you visit</li>
-    <li>Personal identification information (name, email, etc.)</li>
-    <li>Location data</li>
-    <li>Device identifiers (IMEI, serial number)</li>
-    <li>Connection logs or timestamps</li>
-  </ul>
+    <div class="callout">
+      <p><strong>The short version:</strong> Surge Tunnel does not collect, store, sell, or transmit your personal data. There are no accounts, no analytics, no advertising, and no server-side logs. Your traffic stays between your own devices.</p>
+    </div>
 
-  <h2>How We Use Information</h2>
-  <p>The App uses Google Play Billing to process subscriptions. Google's privacy policy applies to payment processing. We receive only a confirmation that your subscription is active or expired.</p>
+    <h2>What Surge Tunnel does</h2>
+    <p>Surge Tunnel runs entirely on your phone. It turns the phone into a local HTTP and SOCKS5 proxy (and, optionally, a VPN endpoint) so that another device you own — a laptop, tablet, or second phone — can reach the internet through your phone's mobile data connection. The connection is made directly between your devices over your local network, a USB link, or an on-device VPN. We, the developers, never sit in the middle of that connection and never receive your traffic.</p>
 
-  <h2>Data Storage</h2>
-  <p>All proxy statistics (bytes transferred, connection count) are calculated in real-time on your device and are not stored or transmitted.</p>
-  <p>Your subscription trial start date is stored locally on your device only.</p>
+    <h2>Information we collect</h2>
+    <p><strong>None.</strong> Surge Tunnel has no user accounts and no sign-up. It does not ask for your name, email, phone number, or location. It contains no analytics or advertising SDKs, and it does not send usage data, device identifiers, or crash reports to us or to any third party.</p>
 
-  <h2>Third-Party Services</h2>
-  <ul>
-    <li><strong>Google Play Billing</strong>: Processes subscription payments. See Google's Privacy Policy.</li>
-    <li><strong>GitHub</strong>: The App's source code is hosted at <a href="https://github.com/ohgahbriel/wifishare">github.com/ohgahbriel/wifishare</a>.</li>
-  </ul>
+    <h2>Your traffic and logs</h2>
+    <p>When the proxy is running it forwards data between your connected device and the internet. The contents and destinations of that traffic are <strong>not logged, stored, or transmitted to any server we control</strong>. The app shows live counters — bytes transferred and active connections — on your screen only; these are held in memory while the proxy runs and are gone when it stops.</p>
 
-  <h2>Children's Privacy</h2>
-  <p>The App is not directed at children under 13. We do not knowingly collect data from children.</p>
+    <h2>Permissions we request</h2>
+    <p>Each permission exists solely to make the proxy work on your device. Nothing gathered through them leaves your phone:</p>
+    <ul>
+      <li><strong>Internet &amp; network state</strong> — to forward traffic and to route it over your mobile data connection.</li>
+      <li><strong>Change network state</strong> — to bind outgoing connections to the cellular network so sharing actually uses your data plan.</li>
+      <li><strong>Wi-Fi state</strong> — to display your phone's local IP address so other devices can find it.</li>
+      <li><strong>Foreground service &amp; wake lock</strong> — to keep the proxy alive and stable while you share, including when the screen is off.</li>
+      <li><strong>Notifications</strong> — to show the ongoing "tunnel active" status and connection route.</li>
+      <li><strong>VPN service</strong> — only if you use client mode to route a whole device; the VPN runs locally to reach your chosen host.</li>
+    </ul>
 
-  <h2>Changes</h2>
-  <p>We may update this policy. Changes will be posted on this page.</p>
+    <h2>Cellular signal information</h2>
+    <p>Surge Tunnel reads your phone's coarse cellular signal strength (bars and, where the device exposes it, dBm) for the sole purpose of <strong>showing it to you</strong> and warning you when reception is weak. This reading is displayed on screen and in the ongoing notification only. It is never collected, stored, or transmitted, and the app does not request the <code>READ_PHONE_STATE</code> or location permissions.</p>
 
-  <h2>Contact</h2>
-  <p>For support or privacy questions, contact us at <a href="mailto:ohgahbriel@gmail.com">ohgahbriel@gmail.com</a>.</p>
+    <h2>Third-party services</h2>
+    <p>The app has no third-party analytics or advertising. Optional helper commands shown in the app are fetched from the project's public GitHub repository only when you choose to run them; that request goes to GitHub under its own terms, not to us.</p>
 
-  <footer>© 2026 Surge Tunnel. All rights reserved.</footer>
-</div>
+    <h2>Children</h2>
+    <p>Surge Tunnel is a general-purpose networking tool and is not directed to children under 13.</p>
+
+    <h2>Changes to this policy</h2>
+    <p>If this policy changes, the updated version will be posted here with a new date above. Continued use of the app after a change means you accept the revised policy.</p>
+
+    <h2>Contact</h2>
+    <p>Questions about privacy? Email <a href="mailto:ohgahbriel@gmail.com">ohgahbriel@gmail.com</a>.</p>
+
+    <a class="back" href="index.html">← Back to Surge Tunnel</a>
+  </main>
+
+  <footer>
+    <div class="wrap foot-inner">
+      <span class="foot-note">© 2026 Surge Tunnel</span>
+      <div class="foot-links">
+        <a href="index.html">Home</a>
+        <a href="terms.html">Terms</a>
+        <a href="https://github.com/ohgahbriel/surge-tunnel" target="_blank" rel="noopener">GitHub</a>
+      </div>
+    </div>
+  </footer>
 </body>
 </html>
