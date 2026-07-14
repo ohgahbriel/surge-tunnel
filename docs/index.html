@@ -1,30 +1,238 @@
 <!DOCTYPE html>
 <html lang="en">
 <head>
-<meta charset="utf-8">
-<meta name="viewport" content="width=device-width, initial-scale=1">
-<title>Surge Tunnel</title>
-<style>
-  :root { color-scheme: dark; }
-  body { margin:0; background:radial-gradient(1200px 600px at 50% -10%,#13233a,#0b0f14 60%); color:#dfe6ee; font:16px/1.6 -apple-system,Segoe UI,Roboto,Helvetica,Arial,sans-serif; min-height:100vh; }
-  .wrap { max-width:680px; margin:0 auto; padding:90px 22px; text-align:center; }
-  h1 { font-size:44px; margin:0 0 10px; color:#fff; letter-spacing:-0.5px; }
-  .tag { font-size:19px; color:#9fb3c8; margin-bottom:36px; }
-  .links a { display:inline-block; margin:6px 8px; padding:11px 20px; border:1px solid #26384c; border-radius:10px; color:#cfe4ff; text-decoration:none; }
-  .links a:hover { border-color:#3d5b7a; background:#10202f; }
-  footer { color:#67748a; font-size:13px; margin-top:60px; }
-</style>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Surge Tunnel — your phone's data plan, on every device</title>
+  <meta name="description" content="Surge Tunnel turns your phone into a private HTTP + SOCKS5 proxy, so your laptop, tablet, or another phone gets online through your own mobile data plan. No account, no logs, free forever." />
+  <meta property="og:title" content="Surge Tunnel — your mobile data, everywhere" />
+  <meta property="og:description" content="Turn your phone into a private proxy and share your own mobile data with any device. Free forever, no logs." />
+  <meta property="og:type" content="website" />
+  <meta name="theme-color" content="#06080d" />
+  <link rel="icon" type="image/svg+xml" href="favicon.svg" />
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Chakra+Petch:wght@500;600;700&family=IBM+Plex+Mono:wght@400;500&family=IBM+Plex+Sans:wght@400;500;600&display=swap" rel="stylesheet" />
+  <link rel="stylesheet" href="styles.css" />
 </head>
 <body>
-<div class="wrap">
-  <h1>Surge Tunnel</h1>
-  <div class="tag">Share your phone's internet connection with your own computers and devices over your mobile data plan.</div>
-  <div class="links">
-    <a href="https://play.google.com/store/apps/details?id=com.surgetunnel.app">Get it on Google Play</a>
-    <a href="./privacy.html">Privacy Policy</a>
-    <a href="./terms.html">Terms of Service</a>
-  </div>
-  <footer>© 2026 Surge Tunnel · <a href="mailto:ohgahbriel@gmail.com" style="color:#67748a;">ohgahbriel@gmail.com</a></footer>
-</div>
+  <div class="grain"></div>
+
+  <!-- NAV -->
+  <nav class="nav">
+    <div class="nav-inner">
+      <a class="brand" href="index.html" aria-label="Surge Tunnel home">
+        <img class="mark" src="favicon.svg" alt="" width="34" height="34" />
+        <span class="word">SURGE<b>TUNNEL</b></span>
+      </a>
+      <div class="nav-links">
+        <a class="hide-sm" href="#how">How it works</a>
+        <a class="hide-sm" href="#features">Features</a>
+        <a class="hide-sm" href="privacy.html">Privacy</a>
+        <a class="btn btn-primary btn-sm" href="#get">Get the APK</a>
+      </div>
+    </div>
+  </nav>
+
+  <!-- HERO -->
+  <header class="hero">
+    <div class="wrap hero-grid">
+      <div class="hero-copy">
+        <span class="eyebrow reveal d1">Personal data tunnel</span>
+        <h1 class="reveal d2">Your phone's signal,<br /><span class="hl">on every screen.</span></h1>
+        <p class="lead reveal d3">Surge Tunnel turns your phone into a private HTTP&nbsp;+&nbsp;SOCKS5 proxy, so your laptop, tablet, or another phone rides your <strong>own</strong> mobile data plan. Scan a QR code and you're online.</p>
+        <div class="hero-cta reveal d4">
+          <a class="btn btn-primary" href="#get">
+            <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 3v12m0 0l-4-4m4 4l4-4M4 21h16"/></svg>
+            Download the APK
+          </a>
+          <a class="btn btn-ghost" href="https://github.com/ohgahbriel/surge-tunnel" target="_blank" rel="noopener">
+            <svg width="18" height="18" viewBox="0 0 24 24" fill="currentColor"><path d="M12 2C6.48 2 2 6.48 2 12c0 4.42 2.87 8.17 6.84 9.5.5.09.68-.22.68-.48 0-.24-.01-.87-.01-1.7-2.78.6-3.37-1.34-3.37-1.34-.45-1.16-1.11-1.47-1.11-1.47-.91-.62.07-.6.07-.6 1 .07 1.53 1.03 1.53 1.03.89 1.53 2.34 1.09 2.91.83.09-.65.35-1.09.63-1.34-2.22-.25-4.55-1.11-4.55-4.94 0-1.09.39-1.98 1.03-2.68-.1-.25-.45-1.27.1-2.65 0 0 .84-.27 2.75 1.02a9.6 9.6 0 015 0c1.91-1.29 2.75-1.02 2.75-1.02.55 1.38.2 2.4.1 2.65.64.7 1.03 1.59 1.03 2.68 0 3.84-2.34 4.68-4.57 4.93.36.31.68.92.68 1.85 0 1.34-.01 2.42-.01 2.75 0 .27.18.58.69.48A10 10 0 0022 12c0-5.52-4.48-10-10-10z"/></svg>
+            View source
+          </a>
+        </div>
+        <div class="pills reveal d5">
+          <span class="pill"><span class="dot"></span>Free forever</span>
+          <span class="pill b"><span class="dot"></span>No logs</span>
+          <span class="pill"><span class="dot"></span>Android 7.0+</span>
+        </div>
+      </div>
+
+      <!-- animated diagram: phone → tunnel → devices -->
+      <div class="diagram reveal d4" aria-hidden="true">
+        <div class="diagram-label">
+          <span>tunnel.status</span>
+          <span class="live">live</span>
+        </div>
+        <div class="stage">
+          <!-- surge trace -->
+          <svg class="trace" viewBox="0 0 600 260" preserveAspectRatio="none">
+            <defs>
+              <linearGradient id="surgeGrad" x1="0" y1="0" x2="1" y2="0">
+                <stop offset="0" stop-color="#57a6ff"/>
+                <stop offset="1" stop-color="#26d8ec"/>
+              </linearGradient>
+            </defs>
+            <path class="dim" d="M0,130 L120,130 L150,95 L160,165 L170,130 L300,130 L315,108 L330,152 L345,130 L470,130 L485,78 L500,182 L515,130 L600,130"/>
+            <path class="hot" d="M0,130 L120,130 L150,95 L160,165 L170,130 L300,130 L315,108 L330,152 L345,130 L470,130 L485,78 L500,182 L515,130 L600,130"/>
+          </svg>
+
+          <!-- source: phone -->
+          <div class="node src">
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"><rect x="6" y="2" width="12" height="20" rx="2.5"/><path d="M11 18h2"/></svg>
+            <span class="cap">Your phone</span>
+          </div>
+
+          <!-- tunnel -->
+          <div class="tunnel">
+            <span class="ring"></span><span class="ring"></span><span class="ring"></span><span class="ring"></span><span class="ring"></span>
+            <span class="core"></span>
+          </div>
+
+          <!-- destination: devices -->
+          <div class="node dst">
+            <div class="devices">
+              <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="4" width="18" height="12" rx="2"/><path d="M2 20h20"/></svg>
+              <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"><rect x="5" y="2" width="14" height="20" rx="2.5"/><path d="M10 19h4"/></svg>
+            </div>
+            <span class="cap">Any device</span>
+          </div>
+
+          <!-- live signal badge -->
+          <div class="sig">
+            <i></i><i></i><i></i><i></i>
+            <span>MOBILE</span>
+          </div>
+        </div>
+      </div>
+    </div>
+  </header>
+
+  <!-- HOW IT WORKS -->
+  <section class="section" id="how">
+    <div class="wrap">
+      <div class="section-head">
+        <span class="eyebrow">Three steps</span>
+        <h2>Online in under a minute.</h2>
+        <p>No configuration, no drivers, no accounts. Start the tunnel and point your device at it.</p>
+      </div>
+      <div class="steps">
+        <div class="step">
+          <div class="num">1</div>
+          <h3>Start the tunnel</h3>
+          <p>Tap once on your phone. The proxy comes up on <code>:8080</code> (HTTP) and <code>:1080</code> (SOCKS5), routed over your mobile data.</p>
+        </div>
+        <div class="step">
+          <div class="num">2</div>
+          <h3>Point your device</h3>
+          <p>Scan the QR code, or paste the one-line command on your laptop, tablet, or another phone. Windows, macOS, Linux, Android.</p>
+        </div>
+        <div class="step">
+          <div class="num">3</div>
+          <h3>You're through</h3>
+          <p>Your device is online through your phone's plan. Watch live throughput and <code>signal</code> right in the app.</p>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- FEATURES -->
+  <section class="section" id="features">
+    <div class="wrap">
+      <div class="section-head">
+        <span class="eyebrow">What's inside</span>
+        <h2>Built like an instrument, not a toy.</h2>
+        <p>Everything you need to share your connection reliably — and nothing you don't.</p>
+      </div>
+      <div class="features">
+        <div class="card">
+          <div class="ic"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><circle cx="18" cy="5" r="3"/><circle cx="6" cy="12" r="3"/><circle cx="18" cy="19" r="3"/><path d="M8.6 13.5l6.8 4M15.4 6.5l-6.8 4"/></svg></div>
+          <h3>Mobile-data sharing</h3>
+          <p>One phone, every device. A real HTTP and SOCKS5 forwarding proxy carries your traffic over the cellular plan — even while the phone stays on Wi-Fi.</p>
+        </div>
+        <div class="card">
+          <div class="ic"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M4 20v-4M9 20v-8M14 20v-12M19 20V4"/></svg></div>
+          <h3>Signal monitoring <span class="tag-new">NEW</span></h3>
+          <p>See your reception. Live signal bars and dBm, with a heads-up the moment the mobile signal weakens so you can reposition the phone.</p>
+        </div>
+        <div class="card">
+          <div class="ic"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M12 2l8 4v6c0 5-3.4 8.4-8 10-4.6-1.6-8-5-8-10V6z"/><path d="M9 12l2 2 4-4"/></svg></div>
+          <h3>VPN client mode</h3>
+          <p>Route a whole phone. Send a second phone's entire connection through a host over its data plan — set up with a single QR scan.</p>
+        </div>
+        <div class="card">
+          <div class="ic"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M12 3v12"/><circle cx="12" cy="18" r="3"/><path d="M9 7l3-3 3 3"/><circle cx="12" cy="9" r="1.4" fill="currentColor"/></svg></div>
+          <h3>USB tether mode <span class="tag-new">NEW</span></h3>
+          <p>Wired and steady. Plug into a computer, flip on USB tethering, and it's online through the phone — the right address is detected for you.</p>
+        </div>
+        <div class="card">
+          <div class="ic"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><rect x="4" y="10" width="16" height="11" rx="2"/><path d="M8 10V7a4 4 0 018 0v3"/></svg></div>
+          <h3>Access-code protected</h3>
+          <p>Yours only. Lock the proxy behind a one-time access code — HTTP Basic and SOCKS5 auth — so nobody else can hop on your data.</p>
+        </div>
+        <div class="card">
+          <div class="ic"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M7 8c-2.8 0-5 1.8-5 4s2.2 4 5 4c4 0 6-8 10-8 2.8 0 5 1.8 5 4s-2.2 4-5 4c-4 0-6-8-10-8z"/></svg></div>
+          <h3>Free forever</h3>
+          <p>No catch. No account, no subscription, no ads, no logs. The whole app is yours to use, always.</p>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- CONNECT -->
+  <section class="section" id="connect">
+    <div class="wrap connect-grid">
+      <div class="section-head" style="margin-bottom:0">
+        <span class="eyebrow">One line</span>
+        <h2>Speaks fluent terminal.</h2>
+        <p>Prefer the command line to a QR code? The app hands you a ready-to-paste one-liner for every platform. Copy, run, connected.</p>
+      </div>
+      <div class="terminal">
+        <div class="bar"><i></i><i></i><i></i><span>bash — surge</span></div>
+        <pre><span class="c-dim"># route your shell through the tunnel</span>
+$ <span class="c-bl">.</span> <(curl -fsSL <span class="c-cy">surge/connect.sh</span>) <span class="c-cy">192.168.1.42</span>
+
+  <span class="c-gr">✓</span> HTTP   proxy → <span class="c-cy">192.168.1.42:8080</span>
+  <span class="c-gr">✓</span> SOCKS5 proxy → <span class="c-cy">192.168.1.42:1080</span>
+  <span class="c-gr">✓</span> online via <span class="c-cy">Mobile data</span>  <span class="c-cy">▂▄▆█</span>
+</pre>
+      </div>
+    </div>
+  </section>
+
+  <!-- DOWNLOAD -->
+  <section class="section download" id="get">
+    <div class="wrap">
+      <div class="download-card">
+        <div class="sig" style="position:static;margin:0 auto 22px;width:max-content"><i></i><i></i><i></i><i></i><span>READY</span></div>
+        <h2>Get Surge Tunnel</h2>
+        <p>Free forever. Android 7.0 and up. Install the APK now — the Google&nbsp;Play release is on the way.</p>
+        <div class="dl-actions">
+          <a class="btn btn-primary" href="https://github.com/ohgahbriel/surge-tunnel/releases" target="_blank" rel="noopener">
+            <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 3v12m0 0l-4-4m4 4l4-4M4 21h16"/></svg>
+            Download APK
+          </a>
+          <a class="btn btn-ghost" href="https://github.com/ohgahbriel/surge-tunnel" target="_blank" rel="noopener">View source</a>
+        </div>
+        <p class="dl-note">v1.4.0 · ~7&nbsp;MB · no account required</p>
+      </div>
+    </div>
+  </section>
+
+  <!-- FOOTER -->
+  <footer>
+    <div class="wrap foot-inner">
+      <a class="brand" href="index.html">
+        <img class="mark" src="favicon.svg" alt="" width="30" height="30" />
+        <span class="word" style="font-size:16px">SURGE<b>TUNNEL</b></span>
+      </a>
+      <div class="foot-links">
+        <a href="https://github.com/ohgahbriel/surge-tunnel" target="_blank" rel="noopener">GitHub</a>
+        <a href="privacy.html">Privacy</a>
+        <a href="terms.html">Terms</a>
+      </div>
+      <span class="foot-note">Shares your own data, to your own devices.</span>
+    </div>
+  </footer>
 </body>
 </html>
