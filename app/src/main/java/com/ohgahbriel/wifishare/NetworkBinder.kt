@@ -96,6 +96,13 @@ class NetworkBinder(
      * If the cellular handle was just refreshed by a tower hand-off, the first attempt can
      * fail on a stale [Network]; we retry once with the freshest handle before giving up.
      */
+    /**
+     * The network upstream traffic should use (mobile when available and preferred),
+     * or null to fall back to the phone's default route. Used by the UDP relay to bind
+     * its datagram socket and resolve DNS on the same network as TCP upstream.
+     */
+    fun upstreamNetwork(): Network? = if (preferMobileData) cellularNetwork else null
+
     fun openUpstream(host: String, port: Int, timeoutMs: Int = 30_000): Socket {
         val net = if (preferMobileData) cellularNetwork else null
         if (net == null) {

@@ -1,15 +1,20 @@
 package com.ohgahbriel.wifishare
 
+import android.net.Network
 import java.io.EOFException
 import java.io.InputStream
 import java.io.OutputStream
+import java.net.DatagramPacket
+import java.net.DatagramSocket
 import java.net.Inet4Address
 import java.net.Inet6Address
 import java.net.InetAddress
 import java.net.ServerSocket
 import java.net.Socket
+import java.net.SocketAddress
 import java.util.concurrent.ExecutorService
 import java.util.concurrent.Executors
+import java.util.concurrent.atomic.AtomicReference
 
 /**
  * SOCKS5 proxy (CONNECT command). Supports optional username/password auth (RFC 1929).
@@ -87,18 +92,19 @@ class Socks5ProxyHandler(
             val portBytes = ByteArray(2); readFully(input, portBytes)
             val targetPort = ((portBytes[0].toInt() and 0xFF) shl 8) or (portBytes[1].toInt() and 0xFF)
 
-            if (cmd != 0x01) { // only CONNECT supported
-                sendReply(output, 0x07, null, 0)
-                return
-            }
-
-            try {
-                val target = binder.openUpstream(targetHost, targetPort)
-                sendReply(output, 0x00, target.localAddress, target.localPort)
-                pipe(input, output, target.getInputStream(), target.getOutputStream())
-                runCatching { target.close() }
-            } catch (_: Exception) {
-                sendReply(output, 0x05, null, 0) // connection refused / host unreachable
+            when (cmd) {
+                0x01 -> { // CONNECT (TCP)
+                    try {
+                        val target = binder.openUpstream(targetHost, targetPort)
+                        sendReply(output, 0x00, target.localAddress, target.localPort)
+                        pipe(input, output, target.getInputStream(), target.getOutputStream())
+                        runCatching { target.close() }
+                    } catch (_: Exception) {
+                        sendReply(output, 0x05, null, 0) // connection refused / host unreachable
+                    }
+                }
+                0x03 -> handleUdpAssociate(client, output) // UDP ASSOCIATE (DNS, QUIC)
+                else -> sendReply(output, 0x07, null, 0)   // command not supported
             }
         } catch (_: Exception) {
         } finally {
@@ -161,6 +167,125 @@ class Socks5ProxyHandler(
             if (n == -1) throw EOFException()
             off += n
         }
+    }
+
+    /**
+     * SOCKS5 UDP ASSOCIATE. Opens a relay datagram socket on the interface the client
+     * reached us on, tells the client where to send, then relays UDP both ways. The
+     * internet-facing socket is bound to the mobile network (via [binder]) and DNS is
+     * resolved there too, so every datagram rides the mobile data plan and is
+     * re-originated by the phone (carrying the phone's TTL) exactly like the TCP path.
+     * A PC full-tunnel client needs this for DNS and QUIC. The association lives as long
+     * as the TCP control connection stays open.
+     */
+    private fun handleUdpAssociate(client: Socket, output: OutputStream) {
+        val net: Network? = binder.upstreamNetwork()
+        val localAddr = client.localAddress
+        val relay = DatagramSocket(0, localAddr)   // faces the client (LAN)
+        val remote = DatagramSocket()              // faces the internet
+        try {
+            net?.let { runCatching { it.bindSocket(remote) } } // ride mobile data
+            sendReply(output, 0x00, localAddr, relay.localPort)
+
+            // Where the client sends its UDP from; learned on the first packet.
+            val clientAt = AtomicReference<SocketAddress?>(null)
+
+            // client -> internet
+            val up = Thread {
+                val buf = ByteArray(65535)
+                try {
+                    while (true) {
+                        val pkt = DatagramPacket(buf, buf.size)
+                        relay.receive(pkt)
+                        clientAt.set(pkt.socketAddress)
+                        val req = parseUdpRequest(pkt.data, pkt.length) ?: continue
+                        val dst = net?.getByName(req.host) ?: InetAddress.getByName(req.host)
+                        remote.send(DatagramPacket(req.payload, req.payload.size, dst, req.port))
+                        ProxyService.bytesOut.addAndGet(req.payload.size.toLong())
+                    }
+                } catch (_: Exception) {}
+            }
+
+            // internet -> client
+            val down = Thread {
+                val buf = ByteArray(65535)
+                try {
+                    while (true) {
+                        val pkt = DatagramPacket(buf, buf.size)
+                        remote.receive(pkt)
+                        val ca = clientAt.get() ?: continue
+                        val wrapped = buildUdpReply(pkt.address, pkt.port, pkt.data, pkt.length)
+                        relay.send(DatagramPacket(wrapped, wrapped.size, ca))
+                        ProxyService.bytesIn.addAndGet(pkt.length.toLong())
+                    }
+                } catch (_: Exception) {}
+            }
+
+            up.isDaemon = true
+            down.isDaemon = true
+            up.start()
+            down.start()
+
+            // Hold the association open until the client closes the control TCP.
+            client.soTimeout = 0
+            val cin = client.getInputStream()
+            val scratch = ByteArray(256)
+            try { while (cin.read(scratch) != -1) { /* control channel idle */ } } catch (_: Exception) {}
+        } catch (_: Exception) {
+        } finally {
+            runCatching { relay.close() }
+            runCatching { remote.close() }
+        }
+    }
+
+    private class UdpReq(val host: String, val port: Int, val payload: ByteArray)
+
+    /** Parse a SOCKS5 UDP request: RSV(2) FRAG(1) ATYP(1) ADDR PORT DATA. */
+    private fun parseUdpRequest(data: ByteArray, len: Int): UdpReq? {
+        if (len < 5) return null
+        if (data[2].toInt() != 0) return null // fragmentation not supported
+        val atyp = data[3].toInt() and 0xFF
+        var idx = 4
+        val host: String
+        when (atyp) {
+            0x01 -> {
+                if (len < idx + 4 + 2) return null
+                host = "${data[idx].toInt() and 0xFF}.${data[idx + 1].toInt() and 0xFF}." +
+                    "${data[idx + 2].toInt() and 0xFF}.${data[idx + 3].toInt() and 0xFF}"
+                idx += 4
+            }
+            0x03 -> {
+                val dlen = data[idx].toInt() and 0xFF
+                idx += 1
+                if (len < idx + dlen + 2) return null
+                host = String(data, idx, dlen)
+                idx += dlen
+            }
+            0x04 -> {
+                if (len < idx + 16 + 2) return null
+                val a = ByteArray(16)
+                System.arraycopy(data, idx, a, 0, 16)
+                host = Inet6Address.getByAddress(a).hostAddress ?: return null
+                idx += 16
+            }
+            else -> return null
+        }
+        val p = ((data[idx].toInt() and 0xFF) shl 8) or (data[idx + 1].toInt() and 0xFF)
+        idx += 2
+        return UdpReq(host, p, data.copyOfRange(idx, len))
+    }
+
+    /** Wrap a reply datagram in a SOCKS5 UDP header for the client. */
+    private fun buildUdpReply(addr: InetAddress, port: Int, data: ByteArray, len: Int): ByteArray {
+        val ab = addr.address
+        val atyp = if (addr is Inet6Address) 0x04 else 0x01
+        val out = ByteArray(4 + ab.size + 2 + len)
+        out[0] = 0; out[1] = 0; out[2] = 0; out[3] = atyp.toByte()
+        System.arraycopy(ab, 0, out, 4, ab.size)
+        out[4 + ab.size] = ((port shr 8) and 0xFF).toByte()
+        out[5 + ab.size] = (port and 0xFF).toByte()
+        System.arraycopy(data, 0, out, 6 + ab.size, len)
+        return out
     }
 
     private fun pipe(

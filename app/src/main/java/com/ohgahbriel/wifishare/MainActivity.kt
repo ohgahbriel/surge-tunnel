@@ -339,11 +339,17 @@ class MainActivity : AppCompatActivity() {
         binding.tvCmdTermux.text =
             "export http_proxy=$httpUrl https_proxy=$httpUrl " +
             "HTTP_PROXY=$httpUrl HTTPS_PROXY=$httpUrl ALL_PROXY=$socksUrl"
+        // Full-tunnel launcher: routes ALL Windows traffic through the phone so nothing
+        // leaks out as detectable tethering. Downloads the script to TEMP and runs it;
+        // it self-elevates and fetches sing-box once. Passes the access code when auth is on.
+        val authArgs =
+            if (cred.isEmpty()) ""
+            else " -User ${ProxyConfig.username(this)} -Pass ${ProxyConfig.password(this)}"
         binding.tvCmdWindows.text =
-            "\$env:HTTP_PROXY=\"$httpUrl\"; \$env:HTTPS_PROXY=\"$httpUrl\"; " +
-            "\$env:ALL_PROXY=\"$socksUrl\"; " +
-            "\$r='HKCU:\\Software\\Microsoft\\Windows\\CurrentVersion\\Internet Settings'; " +
-            "Set-ItemProperty \$r ProxyEnable 1; Set-ItemProperty \$r ProxyServer \"$ip:${ProxyService.HTTP_PORT}\""
+            "powershell -NoProfile -ExecutionPolicy Bypass -Command " +
+            "\"\$s=\\\"\$env:TEMP\\surge-fulltunnel.ps1\\\"; " +
+            "irm $raw/fulltunnel.ps1 -OutFile \$s; " +
+            "& \$s -ProxyHost $ip$authArgs\""
     }
 
     private fun copyToClipboard(label: String, text: String) {
