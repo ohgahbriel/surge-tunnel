@@ -33,7 +33,7 @@ class PaywallActivity : AppCompatActivity() {
             binding.btnSubscribe.text = "Subscribe Now"
         } else {
             binding.tvTitle.text = "Upgrade to Surge Tunnel Pro"
-            binding.tvSubtitle.text = "Bypass carrier hotspot detection"
+            binding.tvSubtitle.text = "Share your mobile data with all your devices"
             binding.btnSubscribe.text = "Start Free Trial"
         }
 

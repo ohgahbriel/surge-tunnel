@@ -54,6 +54,10 @@ class MainActivity : AppCompatActivity() {
                 putExtra(QrActivity.EXTRA_IP, ip)
                 putExtra(QrActivity.EXTRA_HTTP_PORT, ProxyService.HTTP_PORT)
                 putExtra(QrActivity.EXTRA_SOCKS5_PORT, ProxyService.SOCKS5_PORT)
+                if (ProxyConfig.requireAuth(this@MainActivity)) {
+                    putExtra(QrActivity.EXTRA_USER, ProxyConfig.username(this@MainActivity))
+                    putExtra(QrActivity.EXTRA_PASS, ProxyConfig.password(this@MainActivity))
+                }
             })
         }
 
@@ -101,6 +105,9 @@ class MainActivity : AppCompatActivity() {
         super.onResume()
         handler.post(statsRunnable)
         syncUi()
+        if (ProxyConfig.autoStart(this) && !ProxyService.isRunning && !billingManager.isFirstLaunch()) {
+            startProxy()
+        }
     }
 
     override fun onPause() {
@@ -133,7 +140,7 @@ class MainActivity : AppCompatActivity() {
         if (ProxyService.isRunning) {
             binding.btnToggle.text = getString(R.string.stop)
             binding.btnToggle.setBackgroundColor(getColor(R.color.red))
-            binding.tvStatusLabel.text = getString(R.string.status_running)
+            binding.tvStatusLabel.text = getString(R.string.status_running) + " · " + sharingRouteLabel()
             binding.tvStatusLabel.setTextColor(getColor(R.color.green))
             binding.layoutCommands.visibility = android.view.View.VISIBLE
             updateCommands(ip)
@@ -157,22 +164,37 @@ class MainActivity : AppCompatActivity() {
         syncUi()
     }
 
+    /** "user:pass@" when auth is on, "" otherwise — embedded into proxy URLs. */
+    private fun credPrefix(): String =
+        if (ProxyConfig.requireAuth(this))
+            "${ProxyConfig.username(this)}:${ProxyConfig.password(this)}@"
+        else ""
+
+    private fun sharingRouteLabel(): String = when {
+        !ProxyService.sharingMobilePreferred -> "Wi-Fi"
+        ProxyService.mobileDataActive -> "Mobile data"
+        else -> "Mobile data unavailable"
+    }
+
     private fun updateCommands(ip: String) {
         val branch = "main"
         val raw = "https://raw.githubusercontent.com/ohgahbriel/surge-tunnel/$branch"
-        binding.tvCmdDesktop.text = ". <(curl -fsSL $raw/connect.sh) $ip"
+        val cred = credPrefix()
+        val httpUrl = "http://$cred$ip:${ProxyService.HTTP_PORT}"
+        val socksUrl = "socks5://$cred$ip:${ProxyService.SOCKS5_PORT}"
+
+        // Desktop helper takes the IP, and (when auth is on) the access code as a 2nd arg.
+        binding.tvCmdDesktop.text =
+            if (cred.isEmpty()) ". <(curl -fsSL $raw/connect.sh) $ip"
+            else ". <(curl -fsSL $raw/connect.sh) $ip ${ProxyConfig.username(this)}:${ProxyConfig.password(this)}"
         binding.tvCmdTermux.text =
-            "export http_proxy=http://$ip:${ProxyService.HTTP_PORT} " +
-            "https_proxy=http://$ip:${ProxyService.HTTP_PORT} " +
-            "HTTP_PROXY=http://$ip:${ProxyService.HTTP_PORT} " +
-            "HTTPS_PROXY=http://$ip:${ProxyService.HTTP_PORT} " +
-            "ALL_PROXY=socks5://$ip:${ProxyService.SOCKS5_PORT}"
+            "export http_proxy=$httpUrl https_proxy=$httpUrl " +
+            "HTTP_PROXY=$httpUrl HTTPS_PROXY=$httpUrl ALL_PROXY=$socksUrl"
         binding.tvCmdWindows.text =
-            "\$p=\"$ip\"; \$r='HKCU:\\Software\\Microsoft\\Windows\\CurrentVersion\\Internet Settings'; " +
-            "Set-ItemProperty \$r ProxyEnable 1; Set-ItemProperty \$r ProxyServer \"\${p}:${ProxyService.HTTP_PORT}\"; " +
-            "\$env:HTTP_PROXY=\"http://\${p}:${ProxyService.HTTP_PORT}\"; " +
-            "\$env:HTTPS_PROXY=\"http://\${p}:${ProxyService.HTTP_PORT}\"; " +
-            "\$env:ALL_PROXY=\"socks5://\${p}:${ProxyService.SOCKS5_PORT}\""
+            "\$env:HTTP_PROXY=\"$httpUrl\"; \$env:HTTPS_PROXY=\"$httpUrl\"; " +
+            "\$env:ALL_PROXY=\"$socksUrl\"; " +
+            "\$r='HKCU:\\Software\\Microsoft\\Windows\\CurrentVersion\\Internet Settings'; " +
+            "Set-ItemProperty \$r ProxyEnable 1; Set-ItemProperty \$r ProxyServer \"$ip:${ProxyService.HTTP_PORT}\""
     }
 
     private fun copyToClipboard(label: String, text: String) {

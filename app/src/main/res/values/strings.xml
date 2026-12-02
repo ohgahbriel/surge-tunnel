@@ -29,40 +29,36 @@
     <string name="restore_purchases">Restore Purchases</string>
     <string name="free_trial">Free Trial</string>
     <string name="free_trial_desc">Try Surge Tunnel free for 14 days</string>
-    <string name="feature_bypass">Bypass hotspot detection</string>
-    <string name="feature_speed">Full-speed data tethering</string>
+    <string name="feature_share">Share your mobile data to any device</string>
+    <string name="feature_speed">Full-speed HTTP &amp; SOCKS5 proxy</string>
     <string name="feature_privacy">No logs, private &amp; secure</string>
     <string name="feature_support">Priority support</string>
     <string name="terms_of_service">Terms of Service</string>
     <string name="privacy_policy">Privacy Policy</string>
 
     <!-- Onboarding -->
-    <string name="onboarding_title_1">Bypass Carrier Detection</string>
-    <string name="onboarding_desc_1">Use your phone\'s data on your computer without your carrier knowing. Surge Tunnel hides tethering from deep packet inspection.</string>
+    <string name="onboarding_title_1">Your Data Plan, Everywhere</string>
+    <string name="onboarding_desc_1">Surge Tunnel turns your phone into a personal proxy so your laptop, tablet, or another phone can get online through your own mobile data plan.</string>
     <string name="onboarding_title_2">One-Tap Connect</string>
-    <string name="onboarding_desc_2">Start the proxy, scan the QR code, and you\'re online. Works on Windows, Mac, Linux, and even other Android devices.</string>
+    <string name="onboarding_desc_2">Start the proxy, scan the QR code or copy a one-line command, and you\'re online. Works on Windows, Mac, Linux, and other phones.</string>
     <string name="onboarding_title_3">Secure &amp; Private</string>
-    <string name="onboarding_desc_3">All traffic is routed through encrypted tunnels. No logs, no tracking. Your data stays yours.</string>
+    <string name="onboarding_desc_3">Protect your proxy with an access code. No logs, no tracking — your data stays yours.</string>
     <string name="get_started">Get Started</string>
     <string name="next">Next</string>
     <string name="skip">Skip</string>
 
     <!-- Settings -->
     <string name="general">General</string>
-    <string name="auto_start">Auto-start with hotspot</string>
-    <string name="auto_start_summary">Automatically start the proxy when hotspot is turned on</string>
+    <string name="share_mobile">Share over mobile data</string>
+    <string name="share_mobile_summary">Send shared traffic over your mobile plan (not Wi-Fi)</string>
+    <string name="require_auth">Require access code</string>
+    <string name="require_auth_summary">Password-protect your proxy</string>
+    <string name="auto_start">Auto-start sharing</string>
+    <string name="auto_start_summary">Start sharing automatically when you open the app</string>
     <string name="about">About</string>
     <string name="version">Version</string>
     <string name="subscription">Subscription</string>
     <string name="manage_subscription">Manage Subscription</string>
     <string name="rate_app">Rate Surge Tunnel</string>
     <string name="share_app">Share with Friends</string>
-
-    <!-- Bypass features -->
-    <string name="bypass_ttl">TTL Cloaking</string>
-    <string name="bypass_ttl_summary">Modify packet TTL to match phone-originated traffic</string>
-    <string name="bypass_ua">User-Agent Spoofing</string>
-    <string name="bypass_ua_summary">Rewrite desktop browser signatures to appear as mobile</string>
-    <string name="bypass_dns">DNS Leak Protection</string>
-    <string name="bypass_dns_summary">Route DNS queries through the proxy tunnel</string>
 </resources>

@@ -1,24 +1,31 @@
 #!/usr/bin/env bash
-# WiFi Share — Proxy Connect
-# Usage:  source connect.sh 192.168.1.x
-#         source connect.sh          (will prompt for IP)
+# Surge Tunnel — Proxy Connect
+# Usage:  source connect.sh 192.168.1.x [user:code]
+#         source connect.sh                 (will prompt for IP)
+# The optional second argument is the access code shown in the app when
+# "Require access code" is enabled (e.g. surge:123456).
 
 IP="${1:-}"
+CRED="${2:-}"
 if [ -z "$IP" ]; then
-  printf "WiFi Share IP: "
+  printf "Surge Tunnel IP: "
   read -r IP
 fi
 
 HTTP_PORT=8080
 SOCKS5_PORT=1080
 
+# Prefix "user:pass@" only when an access code was supplied.
+AUTH=""
+[ -n "$CRED" ] && AUTH="${CRED}@"
+
 # ── Environment variables (work in any shell/app launched from here) ──────────
-export http_proxy="http://$IP:$HTTP_PORT"
-export https_proxy="http://$IP:$HTTP_PORT"
-export HTTP_PROXY="http://$IP:$HTTP_PORT"
-export HTTPS_PROXY="http://$IP:$HTTP_PORT"
-export ALL_PROXY="socks5://$IP:$SOCKS5_PORT"
-export all_proxy="socks5://$IP:$SOCKS5_PORT"
+export http_proxy="http://${AUTH}$IP:$HTTP_PORT"
+export https_proxy="http://${AUTH}$IP:$HTTP_PORT"
+export HTTP_PROXY="http://${AUTH}$IP:$HTTP_PORT"
+export HTTPS_PROXY="http://${AUTH}$IP:$HTTP_PORT"
+export ALL_PROXY="socks5://${AUTH}$IP:$SOCKS5_PORT"
+export all_proxy="socks5://${AUTH}$IP:$SOCKS5_PORT"
 export no_proxy="localhost,127.0.0.1,::1"
 export NO_PROXY="localhost,127.0.0.1,::1"
 
@@ -34,9 +41,9 @@ case "$(uname -s)" in
       gsettings set org.gnome.system.proxy.https  port    "$HTTP_PORT"
       gsettings set org.gnome.system.proxy.socks  host    "$IP"
       gsettings set org.gnome.system.proxy.socks  port    "$SOCKS5_PORT"
-      echo "[wifishare] GNOME system proxy → $IP"
+      echo "[surge-tunnel] GNOME system proxy → $IP"
     else
-      echo "[wifishare] env vars set (no gsettings found — set GUI proxy manually)"
+      echo "[surge-tunnel] env vars set (no gsettings found — set GUI proxy manually)"
     fi
     ;;
 
@@ -49,13 +56,13 @@ case "$(uname -s)" in
     networksetup -setwebproxystate           "$IFACE" on
     networksetup -setsecurewebproxystate     "$IFACE" on
     networksetup -setsocksfirewallproxystate "$IFACE" on
-    echo "[wifishare] macOS system proxy → $IP ($IFACE)"
+    echo "[surge-tunnel] macOS system proxy → $IP ($IFACE)"
     ;;
 
   *)
-    echo "[wifishare] env vars set"
+    echo "[surge-tunnel] env vars set"
     ;;
 esac
 
-echo "[wifishare] Connected.  HTTP :$HTTP_PORT  SOCKS5 :$SOCKS5_PORT"
-echo "[wifishare] To disconnect: source disconnect.sh"
+echo "[surge-tunnel] Connected.  HTTP :$HTTP_PORT  SOCKS5 :$SOCKS5_PORT"
+echo "[surge-tunnel] To disconnect: source disconnect.sh"
